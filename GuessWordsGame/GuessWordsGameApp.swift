@@ -8,9 +8,12 @@
 import SwiftUI
 
 @main
-struct GuessWordsGameApp: App {
-    var body: some Scene {
-        WindowGroup {
+struct GuessWordsGameApp: App
+{
+    var body: some Scene
+    {
+        WindowGroup
+        {
             ContentView()
         }
     }
