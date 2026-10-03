@@ -23,6 +23,7 @@ where TIndicatorView: View
     // MARK: Data belongs to me
     private let pegShape = RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
     
+    // MARK: - body
     public var body: some View
     {
         if let validSymbol = symbol
@@ -76,9 +77,34 @@ where TIndicatorView: View
             )
             .foregroundColor(.green)
     }
-        .background(in: Rectangle())
-        .backgroundStyle(.pink)
-        .padding()
+    .background(in: Rectangle())
+    .backgroundStyle(.pink)
+    .padding()
+    
+    LetterView(symbol: "Q")
+    {
+        Circle()
+            .frame(
+                  minWidth: 10
+                , idealWidth: 20
+                , maxWidth: 40
+                , minHeight: 10
+                , idealHeight: 20
+                , maxHeight: 40
+            )
+            .foregroundColor(.clear)
+    }
+    .background(in: Rectangle())
+    .backgroundStyle(.pink)
+    .padding()
+    
+    LetterView(symbol: "C")
+    {
+        EmptyView()
+    }
+    .background(in: Rectangle())
+    .backgroundStyle(.pink)
+    .padding()
 
     LetterView(symbol: nil)
     {
@@ -108,9 +134,9 @@ where TIndicatorView: View
             )
             .foregroundColor(.yellow)
     }
-        .background(in: Rectangle())
-        .backgroundStyle(.pink)
-        .padding()
+    .background(in: Rectangle())
+    .backgroundStyle(.pink)
+    .padding()
     
     LetterView(symbol: "X")
     {
@@ -125,9 +151,9 @@ where TIndicatorView: View
             )
             .foregroundColor(.red)
     }
-        .background(in: Rectangle())
-        .backgroundStyle(.cyan)
-        .padding()
+    .background(in: Rectangle())
+    .backgroundStyle(.cyan)
+    .padding()
     
     LetterView(symbol: "XYZ")
     {
@@ -142,7 +168,7 @@ where TIndicatorView: View
             )
             .foregroundColor(.red)
     }
-        .background(in: Rectangle())
-        .backgroundStyle(.cyan)
-        .padding()
+    .background(in: Rectangle())
+    .backgroundStyle(.cyan)
+    .padding()
 }
