@@ -27,21 +27,45 @@ struct GuessWordsGameView: View
                 , systemImage: "arrow.circlepath"
                 , action     : onRestartButtonTapped
             )
+            .padding(.horizontal, 10)
             
             CodeWordView(codeWordData: game.masterCodeWord)
+            .padding(.horizontal, 10)
             
-            Divider()
+            Divider().padding(0)
             
             CodeWordView(codeWordData: game.currentGuess)
+            .padding(.horizontal, 10)
             
             Button(
                   "Guess"
                 , systemImage: "paperplane.circle"
                 , action     : onSubmitButtonTapped
             )
+            .padding(.horizontal, 10)
             
-        }
-    }
+            Divider()
+            
+            ScrollView
+            {
+                ForEach(game.attemptHistory.indices.reversed(), id: \.self)
+                {
+                    attemptIndex in
+                    
+                    CodeWordView(
+                        codeWordData: game.attemptHistory[attemptIndex]
+                    )
+                    .padding(.horizontal, 10)
+                    
+                } // ForEach
+            } // ScrollView
+            
+            GameKeyboardView()
+                .background(in: Rectangle())
+                .backgroundStyle(.cyan)
+            
+        } // VStack
+    } // body
     
     // MARK: - user input event handlers
     private func onRestartButtonTapped() -> Void
@@ -52,7 +76,7 @@ struct GuessWordsGameView: View
     
     private func onSubmitButtonTapped() -> Void
     {
-        // TODO: make guess into master word
+        game.submitCurrentGuess()
     }
 }
 

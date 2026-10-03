@@ -44,6 +44,7 @@ public struct NewGameBuilder
         let result = GuessWordGameEngine(
               masterCodeWord: defaultWord
             , currentGuess  : guessWord
+            , attemptHistory: []
         );
         
         return result
@@ -56,6 +57,7 @@ public struct NewGameBuilder
         let result = GuessWordGameEngine(
               masterCodeWord: masterCodeWord
             , currentGuess  : guessWord
+            , attemptHistory: []
         )
         return result
     }
