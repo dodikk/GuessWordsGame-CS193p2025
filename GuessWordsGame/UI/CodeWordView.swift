@@ -74,15 +74,10 @@ struct CodeWordView: View
     private let indicatorShape: some View =
         Circle()
             .frame(
-                  minWidth: 10
-                , idealWidth: 20
-                , maxWidth: 40
-                , minHeight: 10
-                , idealHeight: 20
-                , maxHeight: 40
+                  width: 15
+                , height: 15
             )
-    
-    
+            .padding(.bottom, 5)
 } //CodeWordView
 
 //
@@ -94,6 +89,7 @@ struct CodeWordView: View
             , kind: .unknown
         )
     )
+    .padding(.horizontal)
     
     CodeWordView(
         codeWordData: CodeWord(
@@ -101,6 +97,7 @@ struct CodeWordView: View
             , kind: .master(isHidden: true)
         )
     )
+    .padding(.horizontal)
     
     CodeWordView(
         codeWordData: CodeWord(
@@ -108,6 +105,7 @@ struct CodeWordView: View
             , kind: .guess
         )
     )
+    .padding(.horizontal)
     
     CodeWordView(
         codeWordData: CodeWord(
@@ -115,6 +113,7 @@ struct CodeWordView: View
             , kind: .attempt(matches: [.nomatch, .exact, .exact, .nomatch])
         )
     )
+    .padding(.horizontal)
     
     CodeWordView(
         codeWordData: CodeWord(
@@ -122,4 +121,22 @@ struct CodeWordView: View
             , kind: .attempt(matches: [.nomatch, .exact, .inexact, .inexact])
         )
     )
+    .padding(.horizontal)
+    
+    
+    CodeWordView(
+        codeWordData: CodeWord(
+                letterDigits: ["A", "K", "K", "O", "R", "D"]
+              , kind: .attempt(matches: [.nomatch, .inexact, .inexact, .exact, .nomatch, .nomatch])
+        )
+    )
+    .padding(.horizontal)
+    
+    CodeWordView(
+        codeWordData: CodeWord(
+              letterDigits: ["D", "O", "G"]
+            , kind: .attempt(matches: [.inexact, .exact, .inexact])
+        )
+    )
+    .padding(.horizontal)
 }

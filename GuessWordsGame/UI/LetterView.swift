@@ -28,7 +28,12 @@ where TIndicatorView: View
     {
         if let validSymbol = symbol
         {
-            happyPathView(validSymbol)
+            pegPlaceholderViewWithStroke(.clear)
+                .overlay
+                {
+                    // overlay to avoid jumps during input and transition
+                    happyPathView(validSymbol)
+                }
         }
         else
         {
@@ -56,6 +61,12 @@ where TIndicatorView: View
     @ViewBuilder
     private var missingPegPlaceholderView: some View
     {
+        pegPlaceholderViewWithStroke(.gray)
+    }
+    
+    @ViewBuilder
+    private func pegPlaceholderViewWithStroke(_ strokeColor: Color) -> some View
+    {
         pegShape
             .strokeBorder(.gray)
             .aspectRatio(1, contentMode: .fit)
@@ -64,18 +75,27 @@ where TIndicatorView: View
 
 #Preview
 {
+    let indicatorShape = Circle()
+        .frame(
+              width: 15
+            , height: 15
+        )
+        .padding(.bottom, 5)
+    
+    let oldIndicatorShape = Circle()
+        .frame(
+              minWidth: 10
+            , idealWidth: 20
+            , maxWidth: 40
+            , minHeight: 10
+            , idealHeight: 20
+            , maxHeight: 40
+          )
+        .padding(.bottom, 5)
+    
     LetterView(symbol: "A")
     {
-        Circle()
-            .frame(
-                  minWidth: 10
-                , idealWidth: 20
-                , maxWidth: 40
-                , minHeight: 10
-                , idealHeight: 20
-                , maxHeight: 40
-            )
-            .foregroundColor(.green)
+        indicatorShape.foregroundColor(.green)
     }
     .background(in: Rectangle())
     .backgroundStyle(.pink)
@@ -83,16 +103,7 @@ where TIndicatorView: View
     
     LetterView(symbol: "Q")
     {
-        Circle()
-            .frame(
-                  minWidth: 10
-                , idealWidth: 20
-                , maxWidth: 40
-                , minHeight: 10
-                , idealHeight: 20
-                , maxHeight: 40
-            )
-            .foregroundColor(.clear)
+        indicatorShape.foregroundColor(.clear)
     }
     .background(in: Rectangle())
     .backgroundStyle(.pink)
@@ -108,31 +119,13 @@ where TIndicatorView: View
 
     LetterView(symbol: nil)
     {
-        Circle()
-            .frame(
-                  minWidth: 10
-                , idealWidth: 20
-                , maxWidth: 40
-                , minHeight: 10
-                , idealHeight: 20
-                , maxHeight: 40
-            )
-            .foregroundColor(.green)
+        oldIndicatorShape.foregroundColor(.green)
     }
     .padding()
     
     LetterView(symbol: "T")
     {
-        Circle()
-            .frame(
-                  minWidth: 10
-                , idealWidth: 20
-                , maxWidth: 40
-                , minHeight: 10
-                , idealHeight: 20
-                , maxHeight: 40
-            )
-            .foregroundColor(.yellow)
+        oldIndicatorShape.foregroundColor(.yellow)
     }
     .background(in: Rectangle())
     .backgroundStyle(.pink)
@@ -140,16 +133,7 @@ where TIndicatorView: View
     
     LetterView(symbol: "X")
     {
-        Circle()
-            .frame(
-                  minWidth: 10
-                , idealWidth: 20
-                , maxWidth: 40
-                , minHeight: 10
-                , idealHeight: 20
-                , maxHeight: 40
-            )
-            .foregroundColor(.red)
+        oldIndicatorShape.foregroundColor(.red)
     }
     .background(in: Rectangle())
     .backgroundStyle(.cyan)
@@ -157,16 +141,7 @@ where TIndicatorView: View
     
     LetterView(symbol: "XYZ")
     {
-        Circle()
-            .frame(
-                  minWidth: 10
-                , idealWidth: 20
-                , maxWidth: 40
-                , minHeight: 10
-                , idealHeight: 20
-                , maxHeight: 40
-            )
-            .foregroundColor(.red)
+        indicatorShape.foregroundColor(.red)
     }
     .background(in: Rectangle())
     .backgroundStyle(.cyan)
