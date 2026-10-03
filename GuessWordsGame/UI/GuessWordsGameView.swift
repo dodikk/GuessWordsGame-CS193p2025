@@ -17,6 +17,10 @@ struct GuessWordsGameView: View
     public private(set) var game: GuessWordGameEngine =
         NewGameBuilder.gameForRandomLength(from: Words.shared)
     
+    
+    @State private var selection: Int = 0
+    
+    
     // MARK: - body
     var body: some View
     {
@@ -47,7 +51,7 @@ struct GuessWordsGameView: View
             
             Divider().padding(0)
             
-            CodeWordView(codeWordData: game.currentGuess)
+            CodeWordView(codeWordData: game.currentGuess, selection: $selection)
             .padding(.horizontal, 10)
             
             Button(

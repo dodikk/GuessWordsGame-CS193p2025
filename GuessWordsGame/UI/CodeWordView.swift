@@ -12,6 +12,21 @@ struct CodeWordView: View
     // MARK: Data In
     public let codeWordData: CodeWord
     
+    // MARK: Data Shared with Me
+    @Binding
+    private var selection: Int
+    
+    // MARK: Data Owned by Me
+    @Namespace private var selectionNamespace
+    
+    public init(
+          codeWordData: CodeWord
+        , selection: Binding<Int> = .constant(-1),
+    )
+    {
+        self.codeWordData = codeWordData
+        self._selection = selection
+    }
     
     // MARK: - body
     var body: some View
@@ -37,6 +52,16 @@ struct CodeWordView: View
                                 indicatorView(at: letterIndex)
                             }
                     )
+                    .background { // selection background
+                        Group {
+                            if selection == letterIndex, codeWordData.kind == .guess {
+                                Selection.shape
+                                    .foregroundStyle(Selection.color)
+                                    .matchedGeometryEffect(id: "selection", in: selectionNamespace)
+                            }
+                        }
+                        .animation(.selection, value: selection)
+                    }
                 }
             } // ForEach
         } // HStack
@@ -89,6 +114,14 @@ struct CodeWordView: View
             .padding(.bottom, 5)
 } //CodeWordView
 
+
+fileprivate struct Selection
+{
+    static let border: CGFloat = 5
+    static let cornerRadius: CGFloat = 10
+    static let color: Color = Color.gray(0.85)
+    static let shape = RoundedRectangle(cornerRadius: cornerRadius)
+}
 
 #Preview
 {
