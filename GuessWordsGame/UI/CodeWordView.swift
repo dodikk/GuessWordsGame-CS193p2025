@@ -22,13 +22,22 @@ struct CodeWordView: View
             {
                 letterIndex in
                 
-                LetterView(
-                      symbol: codeWordData.letterDigits[letterIndex]
-                    , indicatorView:
-                      {
-                          indicatorView(at: letterIndex)
-                      }
-                )
+                if codeWordData.isMasterCode && codeWordData.isHidden
+                {
+                    RoundedRectangle(cornerRadius: 10)
+                        .aspectRatio(1, contentMode: .fit )
+                        .foregroundStyle(.gray)
+                }
+                else
+                {
+                    LetterView(
+                          symbol: codeWordData.letterDigits[letterIndex]
+                        , indicatorView:
+                            {
+                                indicatorView(at: letterIndex)
+                            }
+                    )
+                }
             } // ForEach
         } // HStack
     } // body
@@ -80,7 +89,7 @@ struct CodeWordView: View
             .padding(.bottom, 5)
 } //CodeWordView
 
-//
+
 #Preview
 {
     CodeWordView(
