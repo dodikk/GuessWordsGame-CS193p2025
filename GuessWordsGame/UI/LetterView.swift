@@ -136,7 +136,6 @@ where TIndicatorView: View
         indicatorShape.foregroundColor(.green)
     }
     .background(in: Rectangle())
-//    .backgroundStyle(.pink)
     .padding()
     
     LetterView(symbol: "Q")
@@ -152,7 +151,6 @@ where TIndicatorView: View
         EmptyView()
     }
     .background(in: Rectangle())
-//    .backgroundStyle(.pink)
     .padding()
 
     LetterView(symbol: nil)
@@ -174,7 +172,6 @@ where TIndicatorView: View
         oldIndicatorShape.foregroundColor(.red)
     }
     .background(in: Rectangle())
-//    .backgroundStyle(.cyan)
     .padding()
     
     LetterView(symbol: "XYZ")
