@@ -23,10 +23,23 @@ struct GuessWordsGameView: View
         VStack
         {
             Button(
-                  "New Game"
-                , systemImage: "arrow.circlepath"
-                , action     : onRestartButtonTapped
+//                  "New Game"
+//                , systemImage: "arrow.circlepath"
+                  action     : onRestartButtonTapped
+                , label:
+                {
+                    HStack {
+                        Image(systemName: "arrow.circlepath")
+                        Text("New Game")
+                    }
+                    .frame(
+                        // inside custom Button.Label to force width fullscreen
+                        maxWidth: .infinity
+                    )
+                }
             )
+            .frame(minHeight: 60)
+            .buttonStyle(.borderedProminent)
             .padding(.horizontal, 10)
             
             CodeWordView(codeWordData: game.masterCodeWord)
@@ -38,10 +51,23 @@ struct GuessWordsGameView: View
             .padding(.horizontal, 10)
             
             Button(
-                  "Guess"
-                , systemImage: "paperplane.circle"
-                , action     : onSubmitButtonTapped
+//                  "Guess"
+//                , systemImage: "paperplane.circle"
+                  action     : onSubmitButtonTapped
+                , label:
+                {
+                    HStack {
+                        Image(systemName: "paperplane.circle")
+                        Text("Guess")
+                    }
+                    .frame(
+                        // inside custom Button.Label to force width fullscreen
+                        maxWidth: .infinity
+                    )
+                }
             )
+            .buttonStyle(.borderedProminent)
+            .frame(minHeight: 60)
             .padding(.horizontal, 10)
             
             Divider()
@@ -61,8 +87,9 @@ struct GuessWordsGameView: View
             } // ScrollView
             
             GameKeyboardView()
-                .background(in: Rectangle())
-                .backgroundStyle(.cyan)
+//                .background(in: Rectangle())
+//                .backgroundStyle(.cyan)
+                .padding()
             
         } // VStack
     } // body
