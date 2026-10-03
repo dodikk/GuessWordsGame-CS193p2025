@@ -28,7 +28,8 @@ where TIndicatorView: View
     {
         if let validSymbol = symbol
         {
-            pegPlaceholderViewWithStroke(.clear)
+            // pegPlaceholderViewWithStroke(.clear)
+            missingPegPlaceholderView
                 .overlay
                 {
                     // overlay to avoid jumps during input and transition
@@ -98,7 +99,7 @@ where TIndicatorView: View
         indicatorShape.foregroundColor(.green)
     }
     .background(in: Rectangle())
-    .backgroundStyle(.pink)
+//    .backgroundStyle(.pink)
     .padding()
     
     LetterView(symbol: "Q")
@@ -114,7 +115,7 @@ where TIndicatorView: View
         EmptyView()
     }
     .background(in: Rectangle())
-    .backgroundStyle(.pink)
+//    .backgroundStyle(.pink)
     .padding()
 
     LetterView(symbol: nil)
@@ -136,7 +137,7 @@ where TIndicatorView: View
         oldIndicatorShape.foregroundColor(.red)
     }
     .background(in: Rectangle())
-    .backgroundStyle(.cyan)
+//    .backgroundStyle(.cyan)
     .padding()
     
     LetterView(symbol: "XYZ")
