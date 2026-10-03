@@ -16,6 +16,12 @@ where TIndicatorView: View
     public let symbol: String?
     
     // MARK: Data In
+    public let hideBorderOfEmpty: Bool
+    
+    // MARK: Data In
+    public let disableWhenEmpty: Bool
+    
+    // MARK: Data In
     @ViewBuilder
     public let indicatorView: TIndicatorViewBuilder
     
@@ -23,10 +29,36 @@ where TIndicatorView: View
     // MARK: Data belongs to me
     private let pegShape = RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
     
+    
+    private var shouldHideBorder: Bool
+    {
+        if let validSymbol = symbol
+            , !validSymbol.isEmpty
+        {
+            return false
+        }
+        
+        return hideBorderOfEmpty
+    }
+    
+    public init(
+          symbol: String?
+        , hideBorderOfEmpty: Bool = false
+        , disableWhenEmpty : Bool = false
+        , @ViewBuilder indicatorView:  @escaping TIndicatorViewBuilder = { EmptyView() }
+    )
+    {
+        self.symbol            = symbol
+        self.hideBorderOfEmpty = hideBorderOfEmpty
+        self.disableWhenEmpty  = disableWhenEmpty
+        self.indicatorView     = indicatorView
+    }
+    
     // MARK: - body
     public var body: some View
     {
         if let validSymbol = symbol
+            , !validSymbol.isEmpty
         {
             // pegPlaceholderViewWithStroke(.clear)
             missingPegPlaceholderView
@@ -62,14 +94,19 @@ where TIndicatorView: View
     @ViewBuilder
     private var missingPegPlaceholderView: some View
     {
-        pegPlaceholderViewWithStroke(.gray)
+        let borderColor: Color =
+            self.shouldHideBorder
+                ? .clear
+                : .primary
+        
+        pegPlaceholderViewWithStroke(borderColor)
     }
     
     @ViewBuilder
     private func pegPlaceholderViewWithStroke(_ strokeColor: Color) -> some View
     {
         pegShape
-            .strokeBorder(.gray)
+            .strokeBorder(strokeColor)
             .aspectRatio(1, contentMode: .fit)
     }
 }
