@@ -85,6 +85,9 @@ public struct NewGameBuilder
         let wantedWordLength = Int.random(in: GameSizeRanges.itemsCountRange)
         let result = gameForRandomWord(from: words, ofLength: wantedWordLength)
         
+        // cheat
+        print("[cheat] master code word: \(result.masterCodeWord.rawWord)")
+        
         return result
     }
     

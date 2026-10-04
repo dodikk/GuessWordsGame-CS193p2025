@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+public typealias fCodewordLetterTapped = (Int) -> Void
+
 struct CodeWordView: View
 {
     // MARK: Data In
@@ -19,13 +21,17 @@ struct CodeWordView: View
     // MARK: Data Owned by Me
     @Namespace private var selectionNamespace
     
+    private let letterTapped: fCodewordLetterTapped
+    
     public init(
           codeWordData: CodeWord
-        , selection: Binding<Int> = .constant(-1),
+        , selection   : Binding<Int> = .constant(-1)
+        , letterTapped: @escaping fCodewordLetterTapped = { _ in }
     )
     {
         self.codeWordData = codeWordData
-        self._selection = selection
+        self._selection   = selection
+        self.letterTapped = letterTapped
     }
     
     // MARK: - body
@@ -37,32 +43,46 @@ struct CodeWordView: View
             {
                 letterIndex in
                 
-                if codeWordData.isMasterCode && codeWordData.isHidden
-                {
-                    RoundedRectangle(cornerRadius: 10)
-                        .aspectRatio(1, contentMode: .fit )
-                        .foregroundStyle(.gray)
-                }
-                else
-                {
-                    LetterView(
-                          symbol: codeWordData.letterDigits[letterIndex]
-                        , indicatorView:
-                            {
-                                indicatorView(at: letterIndex)
-                            }
-                    )
-                    .background { // selection background
-                        Group {
-                            if selection == letterIndex, codeWordData.kind == .guess {
-                                Selection.shape
-                                    .foregroundStyle(Selection.color)
-                                    .matchedGeometryEffect(id: "selection", in: selectionNamespace)
+                Button(
+                      action:
+                    {
+                        letterTapped(letterIndex)
+                    }
+                    , label:
+                    {
+                        if codeWordData.isMasterCode && codeWordData.isHidden
+                        {
+                            RoundedRectangle(cornerRadius: 10)
+                                .aspectRatio(1, contentMode: .fit )
+                                .foregroundStyle(.gray)
+                        }
+                        else
+                        {
+                            LetterView(
+                                  symbol: codeWordData.letterDigits[letterIndex]
+                                , indicatorView:
+                                {
+                                    indicatorView(at: letterIndex)
+                                }
+                            )
+                            .background
+                            { // selection background
+                                Group
+                                {
+                                    if selection == letterIndex, codeWordData.kind == .guess
+                                    {
+                                        Selection.shape
+                                            .foregroundStyle(Selection.color)
+                                            .matchedGeometryEffect(id: "selection", in: selectionNamespace)
+                                    }
+                                }
+                                .animation(.selection, value: selection)
                             }
                         }
-                        .animation(.selection, value: selection)
-                    }
-                }
+                    } // Button.label
+                ) // Button
+                .disabled(self.codeWordData.kind != .guess)
+                
             } // ForEach
         } // HStack
     } // body

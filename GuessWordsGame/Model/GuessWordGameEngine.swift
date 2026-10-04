@@ -78,6 +78,10 @@ public struct GuessWordGameEngine
         
         let isGameOver = self.wordLength == (matchedLetterHints.count { $0 == .exact })
         self.isGameOver = isGameOver
+        if (isGameOver)
+        {
+            self.masterCodeWord.revealMasterCodeWord()
+        }
     }
     
     private static func compareWords(guess: CodeWord, master: CodeWord) -> Array<Match>

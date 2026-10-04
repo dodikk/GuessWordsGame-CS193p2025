@@ -53,12 +53,35 @@ struct GuessWordsGameView: View
                 Divider().padding(0)
             } // group
             
-            if (!game.isGameOver)
+            if (game.isGameOver)
             {
                 Group
                 {
-                    CodeWordView(codeWordData: game.currentGuess, selection: $selection)
-                        .padding(.horizontal, 10)
+                    Text("Congratulations!!! You have won!!!")
+                    .font(.system(size: 22))
+                    .multilineTextAlignment(.center)
+                    
+                    Text("Turns used: \(game.attemptHistory.count)")
+                    .font(.system(size: 16))
+                    .multilineTextAlignment(.leading)
+                    
+                }.padding(.horizontal)
+            }
+            else
+            {
+                Group
+                {
+                    CodeWordView(
+                          codeWordData: game.currentGuess
+                        , selection   : $selection
+                        , letterTapped:
+                        {
+                            letterIndex in
+                            
+                            selection = letterIndex
+                        }
+                    )
+                    .padding(.horizontal, 10)
                     
                     
                     Button(

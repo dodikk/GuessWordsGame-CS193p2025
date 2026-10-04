@@ -19,7 +19,7 @@ public struct CodeWord
     }
     
     public private(set) var letterDigits: Array<String?>
-    public let kind: Kind
+    public private(set) var kind: Kind
     
     
     public var rawWord: String
@@ -82,5 +82,18 @@ public struct CodeWord
         }
         
         self.letterDigits[index] = letter
+    }
+    
+    mutating
+    public func revealMasterCodeWord()
+    {
+        switch self.kind
+        {
+        case .master:
+            self.kind = .master(isHidden: false)
+            
+        default:
+            return
+        }
     }
 }
