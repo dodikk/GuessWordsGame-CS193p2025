@@ -26,55 +26,64 @@ struct GuessWordsGameView: View
     {
         VStack
         {
-            Button(
-//                  "New Game"
-//                , systemImage: "arrow.circlepath"
-                  action     : onRestartButtonTapped
-                , label:
+            Group
+            {
+                Button(
+                      action: onRestartButtonTapped
+                    , label:
+                        {
+                            HStack
+                            {
+                                Image(systemName: "arrow.circlepath")
+                                Text("New Game")
+                            }
+                            .frame(
+                                // inside custom Button.Label to force width fullscreen
+                                maxWidth: .infinity
+                            )
+                        }
+                )
+                .frame(minHeight: 60)
+                .buttonStyle(.borderedProminent)
+                .padding(.horizontal, 10)
+                
+                CodeWordView(codeWordData: game.masterCodeWord)
+                    .padding(.horizontal, 10)
+                
+                Divider().padding(0)
+            } // group
+            
+            if (!game.isGameOver)
+            {
+                Group
                 {
-                    HStack {
-                        Image(systemName: "arrow.circlepath")
-                        Text("New Game")
-                    }
-                    .frame(
-                        // inside custom Button.Label to force width fullscreen
-                        maxWidth: .infinity
+                    CodeWordView(codeWordData: game.currentGuess, selection: $selection)
+                        .padding(.horizontal, 10)
+                    
+                    
+                    Button(
+                          action: onSubmitButtonTapped
+                        , label:
+                        {
+                            HStack
+                            {
+                                Image(systemName: "paperplane.circle")
+                                Text("Guess")
+                            }
+                            .frame(
+                                // inside custom Button.Label to force width fullscreen
+                                maxWidth: .infinity
+                            )
+                        }
                     )
-                }
-            )
-            .frame(minHeight: 60)
-            .buttonStyle(.borderedProminent)
-            .padding(.horizontal, 10)
-            
-            CodeWordView(codeWordData: game.masterCodeWord)
-            .padding(.horizontal, 10)
-            
-            Divider().padding(0)
-            
-            CodeWordView(codeWordData: game.currentGuess, selection: $selection)
-            .padding(.horizontal, 10)
-            
-            Button(
-//                  "Guess"
-//                , systemImage: "paperplane.circle"
-                  action     : onSubmitButtonTapped
-                , label:
-                {
-                    HStack {
-                        Image(systemName: "paperplane.circle")
-                        Text("Guess")
-                    }
-                    .frame(
-                        // inside custom Button.Label to force width fullscreen
-                        maxWidth: .infinity
-                    )
-                }
-            )
-            .buttonStyle(.borderedProminent)
-            .frame(minHeight: 60)
-            .padding(.horizontal, 10)
-            
-            Divider()
+                    .buttonStyle(.borderedProminent)
+                    .frame(minHeight: 60)
+                    .padding(.horizontal, 10)
+                    
+                    
+                    Divider()
+                } // group
+            } // if
             
             ScrollView
             {
@@ -91,6 +100,16 @@ struct GuessWordsGameView: View
             } // ScrollView
             
             GameKeyboardView()
+            {
+                pressedLetter in
+                
+                // TODO: handle inputs
+                self.game.enterLetter(
+                      pressedLetter
+                    , atIndex: self.selection
+                )
+                selection = (selection + 1) % game.wordLength
+            }
 //                .background(in: Rectangle())
 //                .backgroundStyle(.cyan)
                 .padding()

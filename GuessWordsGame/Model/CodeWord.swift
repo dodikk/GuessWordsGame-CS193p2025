@@ -18,9 +18,34 @@ public struct CodeWord
         case unknown
     }
     
-    public let letterDigits: Array<String?>
+    public private(set) var letterDigits: Array<String?>
     public let kind: Kind
     
+    
+    public var rawWord: String
+    {
+        let result =
+            letterDigits
+                .flatMap
+                {
+                    guard let validLetter = $0
+                    else
+                    {
+                        return [] as Array<String>
+                    }
+                    
+                    return [validLetter]
+                }
+                .joined(separator: "")
+                .uppercased()
+        
+        return result
+    }
+    
+    public var hasAllDigits: Bool
+    {
+        return !letterDigits.contains(Optional<String>.none)
+    }
     
     public var isMasterCode: Bool
     {
@@ -44,5 +69,18 @@ public struct CodeWord
         default:
             return false
         }
+    }
+    
+    mutating
+    public func setLetter(_ letter: String, atIndex index: Int)
+    {
+        guard (0..<letterDigits.count).contains(index)
+        else
+        {
+            // TODO: maybe more error handling here
+            return
+        }
+        
+        self.letterDigits[index] = letter
     }
 }
