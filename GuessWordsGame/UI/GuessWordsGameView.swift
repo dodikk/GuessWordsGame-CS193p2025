@@ -59,7 +59,7 @@ struct GuessWordsGameView: View
                 Divider().padding(0)
             } // group
             
-            if (game.isGameOver || _isRestarting)
+            if (game.isGameOver)
             {
                 Group
                 {
@@ -81,7 +81,7 @@ struct GuessWordsGameView: View
                     )
                 ) // Group
             }
-            else if (!game.isGameOver || _isRestarting)
+            else if (!game.isGameOver)
             {
                 Group
                 {
@@ -186,7 +186,7 @@ struct GuessWordsGameView: View
     {
         withAnimation(.restart)
         {
-           _isRestarting = true
+            _isRestarting = game.isGameOver
         }
         completion:
         {
