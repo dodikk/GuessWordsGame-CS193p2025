@@ -123,7 +123,7 @@ struct GuessWordsGameView: View
                     
                     Divider()
                 }
-                .opacity(_isRestarting ? 0 : 1)
+                .opacity(_isRestarting && game.isGameOver ? 0 : 1)
                 .transition(
                     .asymmetric(
                           insertion: .move(edge: .leading)
