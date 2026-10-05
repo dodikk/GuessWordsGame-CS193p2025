@@ -59,6 +59,19 @@ public struct GuessWordGameEngine
     }
     
     mutating
+    public func backspace(atIndex selection: Int)
+    {
+        guard (0..<wordLength).contains(selection)
+        else
+        {
+            // TODO: maybe more error handling here
+            return
+        }
+        
+        self.currentGuess.removeLetter(atIndex: selection)
+    }
+    
+    mutating
     public func submitCurrentGuess()
     {
         let matchedLetterHints = GuessWordGameEngine.compareWords(

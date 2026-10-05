@@ -122,17 +122,24 @@ struct GuessWordsGameView: View
                 } // ForEach
             } // ScrollView
             
-            GameKeyboardView()
-            {
-                pressedLetter in
-                
-                // TODO: handle inputs
-                self.game.enterLetter(
-                      pressedLetter
-                    , atIndex: self.selection
-                )
-                selection = (selection + 1) % game.wordLength
-            }
+            GameKeyboardView(
+                letterTapped:
+                {
+                    pressedLetter in
+                    
+                    // TODO: handle inputs
+                    self.game.enterLetter(
+                          pressedLetter
+                        , atIndex: self.selection
+                    )
+                    selection = (selection + 1) % game.wordLength
+                }
+                , backspaceTapped:
+                {
+                    self.game.backspace(atIndex: self.selection)
+                    selection = ((selection - 1) + game.wordLength) % game.wordLength
+                }
+            )
 //                .background(in: Rectangle())
 //                .backgroundStyle(.cyan)
                 .padding()

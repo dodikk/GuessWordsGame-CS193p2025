@@ -85,6 +85,19 @@ public struct CodeWord
     }
     
     mutating
+    public func removeLetter(atIndex index: Int)
+    {
+        guard (0..<letterDigits.count).contains(index)
+        else
+        {
+            // TODO: maybe more error handling here
+            return
+        }
+        
+        self.letterDigits[index] = Optional<String>.none
+    }
+    
+    mutating
     public func revealMasterCodeWord()
     {
         switch self.kind

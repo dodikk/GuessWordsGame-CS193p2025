@@ -8,19 +8,29 @@
 import SwiftUI
 
 public typealias fLetterTapped = (String) -> Void
+public typealias fBackspaceTapped = () -> Void
 
-struct GameKeyboardView: View
+public struct GameKeyboardView: View
 {
     public let letterTapped: fLetterTapped
+    public let backspaceTapped: fBackspaceTapped
     
-    private static let _topLettersRow    = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O"]
+    private static let _topLettersRow    = ["Q", "W", "E", "R", "T", "Y", "U", "I", "<"]
     private static let _midLettersRow    = ["A", "S", "D", "F", "G", "H", "J", "K", "L"]
-    private static let _bottomLettersRow = ["Z", "X", "C", "V", "B", "N", "M", "P", ""]
+    private static let _bottomLettersRow = ["Z", "X", "C", "V", "B", "N", "M", "O", "P"]
     
     private let _letterRows = [_topLettersRow, _midLettersRow, _bottomLettersRow]
     
+    public init(
+          letterTapped   : @escaping fLetterTapped    = { _ in /*IDLE*/ }
+        , backspaceTapped: @escaping fBackspaceTapped = {      /*IDLE*/ }
+    )
+    {
+        self.letterTapped    = letterTapped
+        self.backspaceTapped = backspaceTapped
+    }
     
-    var body: some View
+    public var body: some View
     {
         VStack
         {
@@ -36,7 +46,14 @@ struct GameKeyboardView: View
                         
                         Button
                         {
-                            letterTapped(singleLetter)
+                            if GameKeyboardView.isBackspaceKey(singleLetter)
+                            {
+                                backspaceTapped()
+                            }
+                            else
+                            {
+                                letterTapped(singleLetter)
+                            }
                         }
                         label:
                         {
@@ -46,13 +63,26 @@ struct GameKeyboardView: View
                                 , disableWhenEmpty : true
                             )
                         } // Button.label
-                        .disabled(singleLetter.isEmpty)
-                        
                     } // ForEach(letter)
-                }
+                } // HStack
             } // ForEach(row)
         } // VStack
     } // body
+    
+    private static func isBackspaceKey(_ singleLetter: String) -> Bool
+    {
+        guard !singleLetter.isEmpty
+        else
+        {
+            // a reasonable assumption for now
+            return true
+        }
+        
+        let result = singleLetter == "<"
+        return result
+    }
+    
+    
 } // View
 
 #Preview
