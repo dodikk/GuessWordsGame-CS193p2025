@@ -55,6 +55,7 @@ struct CodeWordView: View
                             RoundedRectangle(cornerRadius: 10)
                                 .aspectRatio(1, contentMode: .fit )
                                 .foregroundStyle(.gray)
+                                .transaction { $0.animation = nil }
                         }
                         else
                         {
@@ -77,8 +78,9 @@ struct CodeWordView: View
                                     }
                                 }
                                 .animation(.selection, value: selection)
-                            }
-                        }
+                                
+                            } // LetterView
+                        } // else
                     } // Button.label
                 ) // Button
                 .disabled(self.codeWordData.kind != .guess)
@@ -103,7 +105,7 @@ struct CodeWordView: View
     }
     
     private func indicatorColor(
-          at index: Int
+          at index  : Int
         , in matches: Array<Match>
     ) -> Color
     {
@@ -122,13 +124,13 @@ struct CodeWordView: View
             return .yellow
         case .exact:
             return .green
-        }
+        } // switch
     }
     
     private let indicatorShape: some View =
         Circle()
             .frame(
-                  width: 15
+                  width : 15
                 , height: 15
             )
             .padding(.bottom, 5)
@@ -137,9 +139,9 @@ struct CodeWordView: View
 
 fileprivate struct Selection
 {
-    static let border: CGFloat = 5
+    static let border      : CGFloat = 5
     static let cornerRadius: CGFloat = 10
-    static let color: Color = Color.gray(0.85)
+    static let color       : Color   = Color.gray(0.85)
     static let shape = RoundedRectangle(cornerRadius: cornerRadius)
 }
 
@@ -201,4 +203,5 @@ fileprivate struct Selection
         )
     )
     .padding(.horizontal)
-}
+    
+} // preview

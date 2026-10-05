@@ -18,7 +18,13 @@ struct GuessWordsGameView: View
         NewGameBuilder.gameForRandomLength(from: Words.shared)
     
     
-    @State private var selection: Int = 0
+    // MARK: Data owned by me
+    @State
+    private var selection: Int = 0
+    
+    // MARK: Data owned by me
+    @State
+    private var _isRestarting = false
     
     
     // MARK: - body
@@ -53,7 +59,7 @@ struct GuessWordsGameView: View
                 Divider().padding(0)
             } // group
             
-            if (game.isGameOver)
+            if (game.isGameOver || _isRestarting)
             {
                 Group
                 {
@@ -65,15 +71,23 @@ struct GuessWordsGameView: View
                     .font(.system(size: 16))
                     .multilineTextAlignment(.leading)
                     
-                }.padding(.horizontal)
+                }
+                .padding(.horizontal)
+                .opacity(_isRestarting ? 0 : 1)
+                .transition(
+                    .asymmetric(
+                          insertion: .move(edge: .leading)
+                        , removal  : .move(edge: .trailing)
+                    )
+                ) // Group
             }
-            else
+            else if (!game.isGameOver || _isRestarting)
             {
                 Group
                 {
                     CodeWordView(
                           codeWordData: game.currentGuess
-                        , selection   : $selection
+                        , selection   : $selection.animation(.bouncy)
                         , letterTapped:
                         {
                             letterIndex in
@@ -105,7 +119,14 @@ struct GuessWordsGameView: View
                     
                     
                     Divider()
-                } // group
+                }
+                .opacity(_isRestarting ? 0 : 1)
+                .transition(
+                    .asymmetric(
+                          insertion: .move(edge: .leading)
+                        , removal  : .move(edge: .trailing)
+                    )
+                ) // Group
             } // if
             
             ScrollView
@@ -118,31 +139,41 @@ struct GuessWordsGameView: View
                         codeWordData: game.attemptHistory[attemptIndex]
                     )
                     .padding(.horizontal, 10)
+                    .transition(
+                        .asymmetric(
+                              insertion: .move(edge: .top)
+                            , removal  : .move(edge: .trailing)
+                        )
+                    )
                     
                 } // ForEach
             } // ScrollView
             
-            GameKeyboardView(
-                letterTapped:
-                {
-                    pressedLetter in
-                    
-                    // TODO: handle inputs
-                    self.game.enterLetter(
-                          pressedLetter
-                        , atIndex: self.selection
-                    )
-                    selection = (selection + 1) % game.wordLength
-                }
-                , backspaceTapped:
-                {
-                    self.game.backspace(atIndex: self.selection)
-                    selection = ((selection - 1) + game.wordLength) % game.wordLength
-                }
-            )
-//                .background(in: Rectangle())
-//                .backgroundStyle(.cyan)
+            if !self.game.isGameOver
+            {
+                GameKeyboardView(
+                    letterTapped:
+                        {
+                            pressedLetter in
+                            
+                            // TODO: handle inputs
+                            self.game.enterLetter(
+                                pressedLetter
+                                , atIndex: self.selection
+                            )
+                            selection = (selection + 1) % game.wordLength
+                        }
+                    , backspaceTapped:
+                        {
+                            self.game.backspace(atIndex: self.selection)
+                            selection = ((selection - 1) + game.wordLength) % game.wordLength
+                        }
+                )
+                //                .background(in: Rectangle())
+                //                .backgroundStyle(.cyan)
                 .padding()
+                .transition(.offset(x: 0, y: 200))
+            }
             
         } // VStack
     } // body
@@ -150,13 +181,28 @@ struct GuessWordsGameView: View
     // MARK: - user input event handlers
     private func onRestartButtonTapped() -> Void
     {
-        // game.restartGame()
-        game = NewGameBuilder.gameForRandomLength(from: Words.shared)
+        withAnimation(.restart)
+        {
+           _isRestarting = true
+        }
+        completion:
+        {
+            withAnimation(.restart)
+            {
+                // game.restartGame()
+                game = NewGameBuilder.gameForRandomLength(from: Words.shared)
+                _isRestarting = false
+            }
+        }
     }
     
     private func onSubmitButtonTapped() -> Void
     {
-        game.submitCurrentGuess()
+        withAnimation
+        {
+            game.submitCurrentGuess()
+            selection = 0
+        }
     }
 }
 
