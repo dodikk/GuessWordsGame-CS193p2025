@@ -113,6 +113,9 @@ struct GuessWordsGameView: View
                             )
                         }
                     )
+                    .disabled(
+                        !self.game.canSubmitCurrentGuess
+                    )
                     .buttonStyle(.borderedProminent)
                     .frame(minHeight: 60)
                     .padding(.horizontal, 10)

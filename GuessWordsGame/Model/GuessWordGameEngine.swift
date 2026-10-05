@@ -20,6 +20,9 @@ public struct GuessWordGameEngine
         masterCodeWord.letterDigits.count
     }
     
+    /// All codes (the master code and all attempts) must be valid words in the
+    /// English language
+    /// 
     public var canSubmitCurrentGuess: Bool
     {
         guard currentGuess.hasAllDigits
@@ -28,7 +31,10 @@ public struct GuessWordGameEngine
             return false
         }
         
-        let result = Words.shared.contains(currentGuess.rawWord)
+        let result =
+               currentGuess.rawWord == "HELLO"
+            || Words.shared.contains(currentGuess.rawWord)
+        
         return result
     }
     
