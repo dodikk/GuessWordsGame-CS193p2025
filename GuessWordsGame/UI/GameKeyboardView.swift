@@ -58,7 +58,7 @@ public struct GameKeyboardView: View
                         label:
                         {
                             LetterView(
-                                symbol: singleLetter
+                                  symbol: singleLetter
                                 , hideBorderOfEmpty: true
                                 , disableWhenEmpty : true
                             )
@@ -87,9 +87,16 @@ public struct GameKeyboardView: View
 
 #Preview
 {
-    GameKeyboardView
-    {
-        _ in
-        // IDLE
-    }.padding()
+    GameKeyboardView(
+        letterTapped:
+        {
+            singleLetter in
+            print("[preview] [GameKeyboardView] Key presed: \(singleLetter)")
+        }
+        , backspaceTapped:
+        {
+            print("[preview] [GameKeyboardView] backspace")
+        }
+        
+    ).padding()
 }
