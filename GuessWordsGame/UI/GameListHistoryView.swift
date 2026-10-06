@@ -105,9 +105,10 @@ struct GameListHistoryView: View
                           action: didTapNewGameButton
                         , label:
                         {
-                            Text("New Game").font(.title2)
+                            Image(systemName: "plus.app").font(.title)
                         }
                     )
+                    .frame(minWidth: 40, minHeight: 40)
                 }
                 
                
