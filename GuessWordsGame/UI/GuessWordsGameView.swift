@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+
 struct GuessWordsGameView: View
 {
 //    // MARK: Data In
@@ -34,24 +35,27 @@ struct GuessWordsGameView: View
         {
             Group
             {
-                Button(
-                      action: onRestartButtonTapped
-                    , label:
-                        {
-                            HStack
-                            {
-                                Image(systemName: "arrow.circlepath")
-                                Text("New Game")
-                            }
-                            .frame(
-                                // inside custom Button.Label to force width fullscreen
-                                maxWidth: .infinity
-                            )
-                        }
-                )
-                .frame(minHeight: 60)
-                .buttonStyle(.borderedProminent)
-                .padding(.horizontal, 10)
+                //
+                // T4-1. restarting a game is no longer allowed
+                //
+//                Button(
+//                      action: onRestartButtonTapped
+//                    , label:
+//                        {
+//                            HStack
+//                            {
+//                                Image(systemName: "arrow.circlepath")
+//                                Text("New Game")
+//                            }
+//                            .frame(
+//                                // inside custom Button.Label to force width fullscreen
+//                                maxWidth: .infinity
+//                            )
+//                        }
+//                )
+//                .frame(minHeight: 60)
+//                .buttonStyle(.borderedProminent)
+//                .padding(.horizontal, 10)
                 
                 CodeWordView(codeWordData: game.masterCodeWord)
                     .padding(.horizontal, 10)
@@ -192,8 +196,7 @@ struct GuessWordsGameView: View
         {
             withAnimation(.restart)
             {
-                // game.restartGame()
-                game = NewGameBuilder.gameForRandomLength(from: Words.shared)
+                game.restartGame()
                 _isRestarting = false
             }
         }
