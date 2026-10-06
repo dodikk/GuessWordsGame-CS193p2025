@@ -12,32 +12,91 @@ struct GameListHistoryView: View
     @State
     private var games: Array<GuessWordGameEngine> = []
     
+    @State
+    private var newGame: GuessWordGameEngine? = nil
+    
+    @State
+    private var showNewGame: Bool = false
+
+    
     private var sortedGames: Array<GuessWordGameEngine>
     {
         return games.sorted
         {
-            $1.timestampLastPlayedAt > $0.timestampLastPlayedAt
+            $0.timestampLastPlayedAt > $1.timestampLastPlayedAt
         }
     }
+    
     
     var body: some View
     {
         NavigationStack
         {
-            List(sortedGames)
+            List
             {
-                singleGame in
-                
-                NavigationLink(value: singleGame)
+                ForEach(sortedGames)
                 {
-                    GameSummaryView(game: singleGame)
+                    singleGame in
+                    
+                    NavigationLink(value: singleGame)
+                    {
+                        GameSummaryView(game: singleGame)
+                    }
+                } // ForEach
+                .onDelete
+                {
+                    games.remove(atOffsets: $0)
                 }
-            }
+            } // List
             .navigationDestination(for: GuessWordGameEngine.self)
             {
                 GuessWordsGameView(game: $0)
             }
+            .navigationDestination(isPresented: $showNewGame)
+            {
+                if let newGame
+                {
+                    GuessWordsGameView(game: newGame)
+                }
+            }
             .listStyle(.plain)
+            .onAppear
+            {
+                showNewGame = false
+                newGame = nil
+            }
+            .onDisappear
+            {
+                // IDLE: cleanup here causes nav back
+            }
+            .overlay
+            {
+                if games.isEmpty
+                {
+                    VStack
+                    {
+                        Text("You have no games yet").font(.title)
+                        Button(
+                            //
+                            // TODO: when invoked from here, some extra popovers happen on toolbar
+                            //
+                              action: didTapNewGameButton
+                            , label:
+                                {
+                                    Text("Create New Game")
+                                        .font(.title2)
+                                        .frame(
+                                            // inside custom Button.Label to force width fullscreen
+                                              minWidth: 200
+                                            , minHeight: 40
+                                        )
+                                }
+                        )
+                        .buttonStyle(.borderedProminent)
+                        .padding(.horizontal)
+                    } // VStack
+                } // if
+            } // List.overlay
             .toolbar
             {
                 ToolbarItem(placement: .primaryAction)
@@ -51,17 +110,20 @@ struct GameListHistoryView: View
                     )
                 }
                 
-                ToolbarItem(placement: .secondaryAction)
-                {
-                    EditButton()
-                }
-            }
+               
+            } // List.toolbar
+            
         } // NavigationStack
     } // body
     
     private func didTapNewGameButton() -> Void
     {
-        // IDLE
+        let tmpNewGame = NewGameBuilder.gameForRandomLength(from: Words.shared)
+        
+        newGame = tmpNewGame
+        games.append(tmpNewGame)
+        
+        showNewGame = true
     }
     
 } // struct GameListHistoryView
