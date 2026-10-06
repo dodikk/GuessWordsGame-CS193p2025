@@ -8,12 +8,41 @@
 import Foundation
 
 
-public struct GuessWordGameEngine
+//
+// T4-12: Your Model must utilize an @Observable class
+//
+@Observable
+public class GuessWordGameEngine
 {
     public private(set) var masterCodeWord: CodeWord
     public private(set) var currentGuess  : CodeWord
     public private(set) var attemptHistory: Array<CodeWord>
     public private(set) var isGameOver = false
+    
+    public init(
+          masterCodeWord: CodeWord
+        , currentGuess  : CodeWord
+        , attemptHistory: Array<CodeWord> = []
+        , isGameOver    : Bool            = false
+    )
+    {
+        self.masterCodeWord = masterCodeWord
+        self.currentGuess   = currentGuess
+        self.attemptHistory = attemptHistory
+        self.isGameOver     = isGameOver
+    }
+    
+    public convenience init(masterCodeWord: CodeWord)
+    {
+        let emptyMasterCode = NewGameBuilder.buildEmptyGuessForMasterCodeWord(masterCodeWord)
+        
+        self.init(
+              masterCodeWord: masterCodeWord
+            , currentGuess  : emptyMasterCode
+            , attemptHistory: []
+            , isGameOver    : false
+        )
+    }
     
     public var wordLength: Int
     {
@@ -38,7 +67,6 @@ public struct GuessWordGameEngine
         return result
     }
     
-    mutating
     public func restartGame()
     {
         let other = NewGameBuilder.gameForRandomLength(from: Words.shared)
@@ -48,7 +76,6 @@ public struct GuessWordGameEngine
         self.attemptHistory = []
     }
     
-    mutating
     public func enterLetter(
         _       pressedLetter: String,
         atIndex selection    : Int
@@ -64,7 +91,6 @@ public struct GuessWordGameEngine
         self.currentGuess.setLetter(pressedLetter, atIndex: selection)
     }
     
-    mutating
     public func backspace(atIndex selection: Int)
     {
         guard (0..<wordLength).contains(selection)
@@ -77,7 +103,6 @@ public struct GuessWordGameEngine
         self.currentGuess.removeLetter(atIndex: selection)
     }
     
-    mutating
     public func submitCurrentGuess()
     {
         let matchedLetterHints = GuessWordGameEngine.compareWords(
@@ -103,7 +128,10 @@ public struct GuessWordGameEngine
         }
     }
     
-    private static func compareWords(guess: CodeWord, master: CodeWord) -> Array<Match>
+    private static func compareWords(
+          guess: CodeWord
+        , master: CodeWord
+    ) -> Array<Match>
     {
         let matchedLetterHints = guess.letterDigits.indices.map
         {
