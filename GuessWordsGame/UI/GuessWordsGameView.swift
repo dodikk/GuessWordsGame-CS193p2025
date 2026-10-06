@@ -27,6 +27,9 @@ struct GuessWordsGameView: View
     @State
     private var _isRestarting = false
     
+    @State
+    private var _wordValidator = UITextChecker()
+    
     
     // MARK: - body
     var body: some View
@@ -118,7 +121,9 @@ struct GuessWordsGameView: View
                         }
                     )
                     .disabled(
-                        !self.game.canSubmitCurrentGuess
+                        // !self.game.canSubmitCurrentGuess
+                        
+                        !_wordValidator.isAWord(self.game.currentGuess.rawWord)
                     )
                     .buttonStyle(.borderedProminent)
                     .frame(minHeight: 60)
@@ -138,7 +143,11 @@ struct GuessWordsGameView: View
             
             //
             // TODO: 1. remove legacy impl with ScrollView
-            // TODO: 2. check animations with List (maybe un-comment ScrollView instead)
+            //       (
+            //        keeping just in case for future requirements,
+            //        easier this way than recover from git history
+            //       )
+            // TODO: 2. [x] checked: animations look fine with List
             //
 //            ScrollView
 //            {
@@ -160,7 +169,7 @@ struct GuessWordsGameView: View
 //                } // ForEach
 //            } // ScrollView
             
-            List(game.attemptHistory)
+            List(game.attemptHistory.reversed())
             {
                 singleAttempt in
                 
