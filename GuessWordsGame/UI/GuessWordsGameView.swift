@@ -12,6 +12,7 @@ struct GuessWordsGameView: View
 {
 //    // MARK: Data In
 //    @Environment(\.words) var words
+    @Environment(\.dismiss) private var dismiss
     
     // MARK: Data In
     public private(set) var game: GuessWordGameEngine
@@ -208,6 +209,26 @@ struct GuessWordsGameView: View
             }
             
         } // VStack
+        .navigationBarBackButtonHidden(
+            // [workaround] custom back button to avoid unwanted popover
+            // https://stackoverflow.com/questions/56571349/custom-back-button-for-navigationviews-navigation-bar-in-swiftui
+            //
+            true
+        )
+        .toolbar
+        {
+            ToolbarItem(placement: .topBarLeading)
+            {
+                Button(action:
+                {
+                    dismiss()
+                })
+                {
+                    Label("Back", systemImage: "chevron.backward")
+                }
+            }
+        }
+        
     } // body
     
     // MARK: - user input event handlers
