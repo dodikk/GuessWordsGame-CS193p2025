@@ -110,3 +110,12 @@ public struct CodeWord
         }
     }
 }
+
+
+extension CodeWord: Identifiable
+{
+    public var id: String
+    {
+        return self.rawWord
+    }
+}

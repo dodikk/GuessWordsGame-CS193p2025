@@ -136,25 +136,40 @@ struct GuessWordsGameView: View
                 ) // Group
             } // if
             
-            ScrollView
+            //
+            // TODO: 1. remove legacy impl with ScrollView
+            // TODO: 2. check animations with List (maybe un-comment ScrollView instead)
+            //
+//            ScrollView
+//            {
+//                ForEach(game.attemptHistory.indices.reversed(), id: \.self)
+//                {
+//                    attemptIndex in
+//                    
+//                    CodeWordView(
+//                        codeWordData: game.attemptHistory[attemptIndex]
+//                    )
+//                    .padding(.horizontal, 10)
+//                    .transition(
+//                        .asymmetric(
+//                              insertion: .move(edge: .top)
+//                            , removal  : .move(edge: .trailing)
+//                        )
+//                    )
+//                    
+//                } // ForEach
+//            } // ScrollView
+            
+            List(game.attemptHistory)
             {
-                ForEach(game.attemptHistory.indices.reversed(), id: \.self)
-                {
-                    attemptIndex in
-                    
-                    CodeWordView(
-                        codeWordData: game.attemptHistory[attemptIndex]
-                    )
-                    .padding(.horizontal, 10)
-                    .transition(
-                        .asymmetric(
-                              insertion: .move(edge: .top)
-                            , removal  : .move(edge: .trailing)
-                        )
-                    )
-                    
-                } // ForEach
-            } // ScrollView
+                singleAttempt in
+                
+                CodeWordView(
+                    codeWordData: singleAttempt
+                )
+            }
+            .listStyle(.plain)
+            
             
             if !self.game.isGameOver
             {
