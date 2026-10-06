@@ -121,8 +121,11 @@ struct GuessWordsGameView: View
                         }
                     )
                     .disabled(
+                        //
+                        // Note: NOT part of model due to dependency on UIKit
+                        //       by class UITextChecker
                         // !self.game.canSubmitCurrentGuess
-                        
+                        //
                         !_wordValidator.isAWord(self.game.currentGuess.rawWord)
                     )
                     .buttonStyle(.borderedProminent)
