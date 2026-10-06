@@ -79,7 +79,9 @@ where TIndicatorView: View
     {
         VStack(spacing: 0)
         {
-            Text(validSymbol).flexibleSystemFont()
+            Text(validSymbol)
+                .flexibleSystemFont()
+                .foregroundStyle(.primary)
             
             indicatorView()
         }
