@@ -33,7 +33,7 @@ struct GuessWordsGameView: View
     // MARK: - body
     var body: some View
     {
-        VStack
+        VStack(alignment: .center)
         {
             Group
             {
@@ -128,7 +128,7 @@ struct GuessWordsGameView: View
                         !_wordValidator.isAWord(self.game.currentGuess.rawWord)
                     )
                     .buttonStyle(.borderedProminent)
-                    .frame(minHeight: 60)
+                    .frame(maxWidth: 300, minHeight: 60)
                     .padding(.horizontal, 10)
                     
                     
@@ -151,35 +151,39 @@ struct GuessWordsGameView: View
             //       )
             // TODO: 2. [x] checked: animations look fine with List
             //
-//            ScrollView
-//            {
-//                ForEach(game.attemptHistory.indices.reversed(), id: \.self)
-//                {
-//                    attemptIndex in
-//                    
-//                    CodeWordView(
-//                        codeWordData: game.attemptHistory[attemptIndex]
-//                    )
-//                    .padding(.horizontal, 10)
-//                    .transition(
-//                        .asymmetric(
-//                              insertion: .move(edge: .top)
-//                            , removal  : .move(edge: .trailing)
-//                        )
-//                    )
-//                    
-//                } // ForEach
-//            } // ScrollView
-            
-            List(game.attemptHistory.reversed())
+            ScrollView
             {
-                singleAttempt in
-                
-                CodeWordView(
-                    codeWordData: singleAttempt
-                )
-            }
-            .listStyle(.plain)
+                ForEach(game.attemptHistory.indices.reversed(), id: \.self)
+                {
+                    attemptIndex in
+                    
+                    CodeWordView(
+                        codeWordData: game.attemptHistory[attemptIndex]
+                    )
+                    .padding(.horizontal, 10)
+                    .transition(
+                        .asymmetric(
+                              insertion: .move(edge: .top)
+                            , removal  : .move(edge: .trailing)
+                        )
+                    )
+                    
+                } // ForEach
+            } // ScrollView
+            
+            //
+            // ScrollView over List for faster iPad fix
+            // TODO: make List work properly with iPad
+            //
+//            List(game.attemptHistory.reversed())
+//            {
+//                singleAttempt in
+//                
+//                CodeWordView(
+//                    codeWordData: singleAttempt
+//                )
+//            }
+//            .listStyle(.plain)
             
             
             if !self.game.isGameOver

@@ -85,10 +85,10 @@ struct GameListHistoryView: View
                                 {
                                     Text("Create New Game")
                                         .font(.title2)
+                                        .padding(.horizontal)
                                         .frame(
                                             // inside custom Button.Label to force width fullscreen
-                                              minWidth: 200
-                                            , minHeight: 40
+                                             minHeight: 40
                                         )
                                 }
                         )

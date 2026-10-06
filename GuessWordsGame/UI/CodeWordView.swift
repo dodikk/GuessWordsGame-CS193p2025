@@ -83,6 +83,8 @@ struct CodeWordView: View
                         } // else
                     } // Button.label
                 ) // Button
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: 80, maxHeight: 80)
                 .disabled(self.codeWordData.kind != .guess)
                 
             } // ForEach
