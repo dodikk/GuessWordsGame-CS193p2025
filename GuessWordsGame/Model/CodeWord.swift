@@ -19,7 +19,7 @@ public struct CodeWord
     }
     
     public private(set) var letterDigits: Array<String?>
-    public private(set) var kind: Kind
+    public var kind: Kind
     
     
     public var rawWord: String

@@ -19,6 +19,42 @@ public class GuessWordGameEngine
     public private(set) var attemptHistory: Array<CodeWord>
     public private(set) var isGameOver = false
     
+    // T4-3. The games in the List must be sorted with the most-recently-played game
+    public private(set) var timestampLastPlayedAt: Date
+    
+    // T4-4. The List of games should show the last word attempted in each game
+    // along with its proper peg-matching indication,
+    // ideally looking exactly
+    // like that attempt looked
+    // when the game was being played.
+    //
+    public var lastAttemptedWord: CodeWord?
+    {
+        guard !attemptHistory.isEmpty
+        else
+        {
+            // T4-5. Games in the List
+            // that have no attempts yet (newly created games)
+            // should show blank or “redacted” pegs
+            // or something similar
+            // to indicate that no attempts have been made yet.
+            //
+            var emptyHiddenWord = NewGameBuilder.buildEmptyGuessForMasterCodeWord(masterCodeWord)
+            emptyHiddenWord.kind = .master(isHidden: true)
+            
+            return emptyHiddenWord
+        }
+        
+        return attemptHistory.last
+    }
+    
+    // T4-6. The List of games should also show
+    // the number of attempts
+    // that have been tried (so far)
+    // for each game.
+    //
+    public private(set) var numberOfAttempts: Int = 0
+    
     public init(
           masterCodeWord: CodeWord
         , currentGuess  : CodeWord
@@ -30,6 +66,7 @@ public class GuessWordGameEngine
         self.currentGuess   = currentGuess
         self.attemptHistory = attemptHistory
         self.isGameOver     = isGameOver
+        self.timestampLastPlayedAt = .now
     }
     
     public convenience init(masterCodeWord: CodeWord)
@@ -71,8 +108,8 @@ public class GuessWordGameEngine
     {
         let other = NewGameBuilder.gameForRandomLength(from: Words.shared)
         self.masterCodeWord = other.masterCodeWord
-        self.currentGuess = other.currentGuess
-        self.isGameOver = false
+        self.currentGuess   = other.currentGuess
+        self.isGameOver     = false
         self.attemptHistory = []
     }
     
@@ -105,8 +142,11 @@ public class GuessWordGameEngine
     
     public func submitCurrentGuess()
     {
+        self.timestampLastPlayedAt = .now
+        self.numberOfAttempts = self.numberOfAttempts + 1
+        
         let matchedLetterHints = GuessWordGameEngine.compareWords(
-              guess: self.currentGuess
+              guess : self.currentGuess
             , master: self.masterCodeWord
         )
         
@@ -129,7 +169,7 @@ public class GuessWordGameEngine
     }
     
     private static func compareWords(
-          guess: CodeWord
+          guess : CodeWord
         , master: CodeWord
     ) -> Array<Match>
     {
@@ -161,3 +201,19 @@ public class GuessWordGameEngine
         return matchedLetterHints
     }
 } // struct
+
+extension GuessWordGameEngine: Identifiable, Hashable
+{
+    public static func == (
+          lhs: borrowing GuessWordGameEngine
+        , rhs: borrowing GuessWordGameEngine
+    ) -> Bool
+    {
+        lhs.id == rhs.id
+    }
+    
+    public func hash(into hasher: inout Hasher)
+    {
+        hasher.combine(self.id)
+    }
+}

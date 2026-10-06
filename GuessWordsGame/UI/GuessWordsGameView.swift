@@ -13,10 +13,8 @@ struct GuessWordsGameView: View
 //    // MARK: Data In
 //    @Environment(\.words) var words
     
-    // MARK: Data owned by me
-    @State
-    public private(set) var game: GuessWordGameEngine =
-        NewGameBuilder.gameForRandomLength(from: Words.shared)
+    // MARK: Data In
+    public private(set) var game: GuessWordGameEngine
     
     
     // MARK: Data owned by me
@@ -241,5 +239,11 @@ struct GuessWordsGameView: View
 
 #Preview
 {
-    GuessWordsGameView()
+    @Previewable @State var game =
+        NewGameBuilder.gameForRandomLength(from: Words.shared)
+    
+    NavigationStack
+    {
+        GuessWordsGameView(game: game)
+    }
 }
