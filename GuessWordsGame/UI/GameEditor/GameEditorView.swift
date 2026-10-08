@@ -9,13 +9,26 @@ import SwiftUI
 
 struct GameEditorView: View
 {
+    // @Bindable
+    public let game: GuessWordGameEngine
+
+    @State
+    private var rawMasterWord: String = ""
+    // TODO: forward this input to |self.game| object
+    
     var body: some View
     {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Form
+        {
+            TextField("Hidden word to guess:", text: $rawMasterWord)
+        }
     }
 }
 
 #Preview
 {
-    GameEditorView()
+    @Previewable
+    var game = GuessWordGameEngine(masterCodeWord: NewGameBuilder.wordFromString("HELLO"))
+    
+    GameEditorView(game: game)
 }
