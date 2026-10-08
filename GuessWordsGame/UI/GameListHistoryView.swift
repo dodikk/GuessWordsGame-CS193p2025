@@ -18,6 +18,8 @@ struct GameListHistoryView: View
     @State
     private var showNewGame: Bool = false
 
+    @State private var selection: GuessWordGameEngine?
+    
     
     private var sortedGames: Array<GuessWordGameEngine>
     {
@@ -32,7 +34,7 @@ struct GameListHistoryView: View
     {
         NavigationSplitView(columnVisibility: .constant(.all))
         {
-            List
+            List(selection: $selection)
             {
                 ForEach(sortedGames)
                 {
@@ -64,6 +66,7 @@ struct GameListHistoryView: View
             {
                 showNewGame = false
                 newGame = nil
+                selection = self.sortedGames.first
             }
             .onDisappear
             {
