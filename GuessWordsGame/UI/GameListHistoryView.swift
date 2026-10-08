@@ -44,11 +44,20 @@ struct GameListHistoryView: View
                     {
                         GameSummaryView(game: singleGame)
                     }
+                    .contextMenu
+                    {
+                        Button("Delete", systemImage: "minus.circle")
+                        {
+                            games.removeAll(where:  { $0 == singleGame })
+                            if (selection == singleGame)
+                            {
+                                selection = sortedGames.first
+                            }
+                        }
+                    }
+                    
                 } // ForEach
-                .onDelete
-                {
-                    games.remove(atOffsets: $0)
-                }
+                .onDelete(perform: removeItemAtSortedIndex)
             } // List
 //            .navigationDestination(for: GuessWordGameEngine.self)
 //            {
@@ -68,8 +77,8 @@ struct GameListHistoryView: View
             .onAppear
             {
                 showNewGame = false
-                newGame = nil
-                selection = self.sortedGames.first
+                newGame     = nil
+                selection   = self.sortedGames.first
             }
             .onDisappear
             {
@@ -132,14 +141,14 @@ struct GameListHistoryView: View
                         .padding(.horizontal)
                         .frame(
                             // inside custom Button.Label to force width fullscreen
-                             minHeight: 40
+                            minHeight: 40
                         )
                 }
             )
             .buttonStyle(.borderedProminent)
             .padding(.horizontal)
         } // VStack
-    }
+    } // var noDataPlaceholderView
     
     private func didTapNewGameButton() -> Void
     {
@@ -150,6 +159,41 @@ struct GameListHistoryView: View
         
         showNewGame = true
     }
+    
+    private func removeItemAtSortedIndex(_ indexesToDelete: IndexSet) -> Void
+    {
+        // prepare selection logic
+        var needsUnselect = false
+        if let selection
+         , let indexOfSelection = sortedGames.firstIndex(of: selection)
+        {
+            needsUnselect = indexesToDelete.contains(indexOfSelection)
+        }
+        
+        // convert from self.sortedGames.index ==> self.games.index
+        let rawDataIndicesArr = indexesToDelete.map
+        {
+            let item = sortedGames[$0]
+            let rawIndex = games.firstIndex(of: item)
+            return rawIndex
+        }
+        var rawDataIndices = IndexSet()
+        rawDataIndicesArr.forEach
+        {
+            if let singleIndex = $0
+            {
+                rawDataIndices.insert(singleIndex)
+            }
+        }
+        
+        // modify the state and UI
+        games.remove(atOffsets: rawDataIndices)
+        if needsUnselect
+        {
+            selection = sortedGames.first
+        }
+        
+    } // removeItemAtSortedIndex()
     
 } // struct GameListHistoryView
 
