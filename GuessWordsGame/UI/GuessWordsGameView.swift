@@ -128,7 +128,11 @@ struct GuessWordsGameView: View
                         !_wordValidator.isAWord(self.game.currentGuess.rawWord)
                     )
                     .buttonStyle(.borderedProminent)
-                    .frame(maxWidth: 300, minHeight: 60)
+                    .frame(
+                          minWidth: 200
+                        , maxWidth: 400
+                        , minHeight: 60
+                    )
                     .padding(.horizontal, 10)
                     
                     

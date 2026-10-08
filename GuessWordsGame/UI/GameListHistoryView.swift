@@ -30,7 +30,7 @@ struct GameListHistoryView: View
     
     var body: some View
     {
-        NavigationStack
+        NavigationSplitView
         {
             List
             {
@@ -74,7 +74,7 @@ struct GameListHistoryView: View
                 if games.isEmpty
                 {
                     noDataPlaceholderView
-                } // if
+                }
             } // List.overlay
             .toolbar
             {
@@ -89,11 +89,15 @@ struct GameListHistoryView: View
                     )
                     .frame(minWidth: 40, minHeight: 40)
                 }
-                
-               
             } // List.toolbar
             
+            
         } // NavigationStack
+        detail:
+        {
+            Text("Choose a game!").font(.caption)
+        }
+        .navigationSplitViewStyle(.balanced)
     } // body
     
     
