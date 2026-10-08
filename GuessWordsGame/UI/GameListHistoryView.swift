@@ -50,10 +50,13 @@ struct GameListHistoryView: View
                     games.remove(atOffsets: $0)
                 }
             } // List
-            .navigationDestination(for: GuessWordGameEngine.self)
-            {
-                GuessWordsGameView(game: $0)
-            }
+//            .navigationDestination(for: GuessWordGameEngine.self)
+//            {
+//                // Note: no longer needed as long as
+//                //       self.selection and NavigationSplitView.detali
+//                //       are used instead
+//                GuessWordsGameView(game: $0)
+//            }
             .navigationDestination(isPresented: $showNewGame)
             {
                 if let newGame
@@ -98,7 +101,14 @@ struct GameListHistoryView: View
         } // NavigationStack
         detail:
         {
-            Text("Choose a game!").font(.caption)
+            if let selection
+            {
+                GuessWordsGameView(game: selection)
+            }
+            else
+            {
+                Text("Choose a game!").font(.caption)
+            }
         }
         .navigationSplitViewStyle(.balanced)
     } // body
