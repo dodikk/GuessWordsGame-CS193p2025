@@ -9,17 +9,19 @@ import SwiftUI
 
 public struct GameListHistoryView: View
 {
-    @Binding
-    public private(set) var games: Array<GuessWordGameEngine>
-    
+    // MARK: - Data IN
     @Binding
     public private(set) var selection: GuessWordGameEngine?
     
+    // MARK: - Data owned by me
     @State
-    public private(set) var newGame: GuessWordGameEngine? = nil
+    private var games: Array<GuessWordGameEngine> = []
     
     @State
-    public private(set) var showNewGame: Bool = false
+    private var newGame: GuessWordGameEngine? = nil
+    
+    @State
+    private var showNewGame: Bool = false
     
     
     private var sortedGames: Array<GuessWordGameEngine>
@@ -31,6 +33,7 @@ public struct GameListHistoryView: View
     }
     
     
+    // MARK: - Body
     public var body: some View
     {
         List(selection: $selection)
@@ -188,7 +191,11 @@ public struct GameListHistoryView: View
     
 }
 
-//#Preview
-//{
-//    GameListHistoryView()
-//}
+#Preview
+{
+    @Previewable
+    @State
+    var selection: GuessWordGameEngine? = nil
+    
+    GameListHistoryView(selection: $selection)
+}

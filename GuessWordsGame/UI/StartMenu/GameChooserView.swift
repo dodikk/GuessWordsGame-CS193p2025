@@ -10,9 +10,6 @@ import SwiftUI
 struct GameChooserView: View
 {
     @State
-    private var games: Array<GuessWordGameEngine> = []
-    
-    @State
     private var selection: GuessWordGameEngine?
     
     
@@ -21,11 +18,9 @@ struct GameChooserView: View
         NavigationSplitView(columnVisibility: .constant(.all))
         {
             GameListHistoryView(
-                  games      : $games
-                , selection  : $selection
+                selection: $selection
             )
             .navigationTitle("My Games")
-            
         }
         detail:
         {
