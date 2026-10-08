@@ -73,28 +73,7 @@ struct GameListHistoryView: View
             {
                 if games.isEmpty
                 {
-                    VStack
-                    {
-                        Text("You have no games yet").font(.title)
-                        Button(
-                            //
-                            // TODO: when invoked from here, some extra popovers happen on toolbar
-                            //
-                              action: didTapNewGameButton
-                            , label:
-                                {
-                                    Text("Create New Game")
-                                        .font(.title2)
-                                        .padding(.horizontal)
-                                        .frame(
-                                            // inside custom Button.Label to force width fullscreen
-                                             minHeight: 40
-                                        )
-                                }
-                        )
-                        .buttonStyle(.borderedProminent)
-                        .padding(.horizontal)
-                    } // VStack
+                    noDataPlaceholderView
                 } // if
             } // List.overlay
             .toolbar
@@ -116,6 +95,34 @@ struct GameListHistoryView: View
             
         } // NavigationStack
     } // body
+    
+    
+    @ViewBuilder
+    private var noDataPlaceholderView: some View
+    {
+        VStack
+        {
+            Text("You have no games yet").font(.title)
+            Button(
+                //
+                // TODO: when invoked from here, some extra popovers happen on toolbar
+                //
+                  action: didTapNewGameButton
+                , label:
+                {
+                    Text("Create New Game")
+                        .font(.title2)
+                        .padding(.horizontal)
+                        .frame(
+                            // inside custom Button.Label to force width fullscreen
+                             minHeight: 40
+                        )
+                }
+            )
+            .buttonStyle(.borderedProminent)
+            .padding(.horizontal)
+        } // VStack
+    }
     
     private func didTapNewGameButton() -> Void
     {
