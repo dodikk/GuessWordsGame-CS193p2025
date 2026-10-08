@@ -58,6 +58,14 @@ struct GameListHistoryView: View
                 }
             }
             .listStyle(.plain)
+            .onChange(of: games)
+            {
+                if let selection
+                 , !games.contains(selection)
+                {
+                    self.selection = sortedGames.first
+                }
+            }
             .onAppear
             {
                 showNewGame = false
@@ -170,22 +178,11 @@ struct GameListHistoryView: View
     private func removeGame(_ singleGame: GuessWordGameEngine)
     {
         games.removeAll(where:  { $0 == singleGame })
-        if (selection == singleGame)
-        {
-            selection = sortedGames.first
-        }
+        // Note: self.selection updated in List.onChange()
     }
     
     private func removeItemAtSortedIndex(_ indexesToDelete: IndexSet) -> Void
     {
-        // prepare selection logic
-        var needsUnselect = false
-        if let selection
-         , let indexOfSelection = sortedGames.firstIndex(of: selection)
-        {
-            needsUnselect = indexesToDelete.contains(indexOfSelection)
-        }
-        
         // convert from self.sortedGames.index ==> self.games.index
         let rawDataIndicesArr = indexesToDelete.map
         {
@@ -204,10 +201,7 @@ struct GameListHistoryView: View
         
         // modify the state and UI
         games.remove(atOffsets: rawDataIndices)
-        if needsUnselect
-        {
-            selection = sortedGames.first
-        }
+        // Note: self.selection updated in List.onChange()
         
     } // removeItemAtSortedIndex()
     
