@@ -14,7 +14,7 @@ struct GuessWordsGameApp: App
     {
         WindowGroup
         {
-            GameListHistoryView()
+            GameChooserView()
         }
     }
 }

@@ -1,5 +1,5 @@
 //
-//  GameListHistoryView.swift
+//  GameChooserView.swift
 //  GuessWordsGame
 //
 //  Created by dodd on 06.10.2026.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct GameListHistoryView: View
+struct GameChooserView: View
 {
     @State
     private var games: Array<GuessWordGameEngine> = []
@@ -205,9 +205,9 @@ struct GameListHistoryView: View
         
     } // removeItemAtSortedIndex()
     
-} // struct GameListHistoryView
+} // struct GameChooserView
 
 #Preview
 {
-    GameListHistoryView()
+    GameChooserView()
 }
