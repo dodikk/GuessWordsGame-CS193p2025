@@ -39,23 +39,7 @@ struct GameListHistoryView: View
                 ForEach(sortedGames)
                 {
                     singleGame in
-                    
-                    NavigationLink(value: singleGame)
-                    {
-                        GameSummaryView(game: singleGame)
-                    }
-                    .contextMenu
-                    {
-                        Button("Delete", systemImage: "minus.circle")
-                        {
-                            games.removeAll(where:  { $0 == singleGame })
-                            if (selection == singleGame)
-                            {
-                                selection = sortedGames.first
-                            }
-                        }
-                    }
-                    
+                    summaryViewForGame(singleGame)
                 } // ForEach
                 .onDelete(perform: removeItemAtSortedIndex)
             } // List
@@ -105,24 +89,47 @@ struct GameListHistoryView: View
                     .frame(minWidth: 40, minHeight: 40)
                 }
             } // List.toolbar
-            
-            
+
         } // NavigationStack
         detail:
         {
-            if let selection
-            {
-                GuessWordsGameView(game: selection)
-            }
-            else
-            {
-                Text("Choose a game!").font(.caption)
-            }
+            gameSplitViewDetails
         }
+        
         .navigationSplitViewStyle(.balanced)
     } // body
     
+    @ViewBuilder
+    private func summaryViewForGame(
+        _ singleGame: GuessWordGameEngine
+    ) -> some View
+    {
+        NavigationLink(value: singleGame)
+        {
+            GameSummaryView(game: singleGame)
+        }
+        .contextMenu
+        {
+            Button("Delete", systemImage: "minus.circle")
+            {
+                removeGame(singleGame)
+            }
+        }
+    }
     
+    @ContentBuilder
+    private var gameSplitViewDetails: some View
+    {
+        if let selection
+        {
+            GuessWordsGameView(game: selection)
+        }
+        else
+        {
+            Text("Choose a game!").font(.caption)
+        }
+    }
+        
     @ViewBuilder
     private var noDataPlaceholderView: some View
     {
@@ -158,6 +165,15 @@ struct GameListHistoryView: View
         games.append(tmpNewGame)
         
         showNewGame = true
+    }
+    
+    private func removeGame(_ singleGame: GuessWordGameEngine)
+    {
+        games.removeAll(where:  { $0 == singleGame })
+        if (selection == singleGame)
+        {
+            selection = sortedGames.first
+        }
     }
     
     private func removeItemAtSortedIndex(_ indexesToDelete: IndexSet) -> Void
