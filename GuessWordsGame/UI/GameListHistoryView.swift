@@ -110,7 +110,7 @@ struct GameListHistoryView: View
         }
         .contextMenu
         {
-            Button("Delete", systemImage: "minus.circle")
+            Button("Delete", systemImage: "minus.circle", role: .destructive)
             {
                 removeGame(singleGame)
             }
