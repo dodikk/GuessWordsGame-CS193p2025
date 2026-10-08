@@ -197,5 +197,8 @@ public struct GameListHistoryView: View
     @State
     var selection: GuessWordGameEngine? = nil
     
-    GameListHistoryView(selection: $selection)
+    NavigationStack
+    {
+        GameListHistoryView(selection: $selection)
+    }
 }
