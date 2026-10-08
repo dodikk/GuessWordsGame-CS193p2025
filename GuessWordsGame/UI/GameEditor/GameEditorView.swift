@@ -7,23 +7,106 @@
 
 import SwiftUI
 
-struct GameEditorView: View
+public struct GameEditorView: View
 {
-    // @Bindable
-    public let game: GuessWordGameEngine
+    @Environment(\.dismiss) var dismiss
+    
+    @Bindable
+    public private(set) var game: GuessWordGameEngine
 
+    public let onChoose: () -> Void
+    
+    @State
+    private var _wordValidator = UITextChecker()
+    
     @State
     private var rawMasterWord: String = ""
-    // TODO: forward this input to |self.game| object
     
-    var body: some View
+    @State
+    private var isSubmitValidationFailed: Bool = false
+    
+    @FocusState
+    private var isMasterWordInputFocused: Bool
+    
+    public var body: some View
     {
-        Form
+        NavigationStack
         {
-            TextField("Hidden word to guess:", text: $rawMasterWord)
+            Form
+            {
+                TextField("Hidden word to guess:", text: $rawMasterWord)
+                    .focused($isMasterWordInputFocused)
+                    .autocorrectionDisabled(true)
+                    .autocapitalization(.allCharacters)
+                    .onAppear
+                    {
+                        rawMasterWord = game.masterCodeWord.rawWord
+                        isMasterWordInputFocused = true
+                    }
+            } // Form
+            .toolbar
+            {
+                ToolbarItem(placement: .cancellationAction)
+                {
+                    Button
+                    {
+                        dismiss()
+                    }
+                    label:
+                    {
+                        Text("Cancel")
+                    }
+                }
+                
+                ToolbarItem(placement: .confirmationAction)
+                {
+                    Button
+                    {
+                        submitGameInputs()
+                    }
+                    label:
+                    {
+                        Text("Done")
+                    }
+                        .alert(
+                              "This is not a word"
+                            , isPresented: $isSubmitValidationFailed
+                        )
+                        {
+                            Button("OK")
+                            {
+                                isSubmitValidationFailed = false
+                            }
+                        }
+                        message:
+                        {
+                            Text("Only atomic english words are allowed. No other languages. No spaces or other special symbols. Please.")
+                        }
+                    
+                }
+                
+            } // Form.toolbar
+        } // NavigationStack
+    } // body
+    
+    private func submitGameInputs()
+    {
+        let isOkInputs = _wordValidator.isAWord(rawMasterWord)
+        guard isOkInputs
+        else
+        {
+            isSubmitValidationFailed = true
+            return
         }
+        
+        game.setMasterWord(rawMasterWord)
+        
+        onChoose()
+        dismiss()
     }
-}
+    
+    
+} // struct GameEditorView
 
 #Preview
 {
@@ -31,4 +114,7 @@ struct GameEditorView: View
     var game = GuessWordGameEngine(masterCodeWord: NewGameBuilder.wordFromString("HELLO"))
     
     GameEditorView(game: game)
+    {
+        print("[preview] game submitted")
+    }
 }

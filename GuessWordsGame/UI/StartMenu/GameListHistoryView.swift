@@ -19,10 +19,7 @@ public struct GameListHistoryView: View
     
     @State
     private var newGame: GuessWordGameEngine? = nil
-    
-    @State
-    private var showNewGame: Bool = false
-    
+        
     
     private var sortedGames: Array<GuessWordGameEngine>
     {
@@ -32,6 +29,22 @@ public struct GameListHistoryView: View
         }
     }
     
+    
+    private var showGameEditor: Binding<Bool>
+    {
+        Binding<Bool>(
+            get: { newGame != nil },
+            set:
+            {
+                newValue in
+                
+                if !newValue
+                {
+                    newGame = nil
+                }
+            }
+        )
+    }
     
     // MARK: - Body
     public var body: some View
@@ -52,13 +65,6 @@ public struct GameListHistoryView: View
 //                //       are used instead
 //                GuessWordsGameView(game: $0)
 //            }
-        .navigationDestination(isPresented: $showNewGame)
-        {
-            if let newGame
-            {
-                GuessWordsGameView(game: newGame)
-            }
-        }
         .listStyle(.plain)
         .onChange(of: games)
         {
@@ -70,13 +76,12 @@ public struct GameListHistoryView: View
         }
         .onAppear
         {
-            showNewGame = false
-            newGame     = nil
-            selection   = self.sortedGames.first
+            newGame   = nil
+            selection = self.sortedGames.first
         }
         .onDisappear
         {
-            // IDLE: cleanup here causes nav back
+            // IDLE: flags cleanup here causes nav back
         }
         .overlay
         {
@@ -97,6 +102,10 @@ public struct GameListHistoryView: View
                     }
                 )
                 .frame(minWidth: 40, minHeight: 40)
+                .sheet(isPresented: showGameEditor)
+                {
+                    gameEditor
+                }
             }
         } // List.toolbar
     } // var body
@@ -148,6 +157,21 @@ public struct GameListHistoryView: View
         } // VStack
     } // var noDataPlaceholderView
     
+    @ViewBuilder
+    private var gameEditor: some View
+    {
+        if let newGame
+        {
+            let newGameDeepCopy = GuessWordGameEngine(masterCodeWord: newGame.masterCodeWord)
+            GameEditorView(game: newGameDeepCopy)
+            {
+                games.append(newGameDeepCopy)
+                selection = newGameDeepCopy
+            }
+        }
+    } // var gameEditor
+    
+    
     private func removeGame(_ singleGame: GuessWordGameEngine)
     {
         withAnimation
@@ -191,9 +215,7 @@ public struct GameListHistoryView: View
         withAnimation
         {
             newGame = tmpNewGame
-            games.append(tmpNewGame)
-            
-            showNewGame = true
+            // games.append(tmpNewGame)
         }
     }
     

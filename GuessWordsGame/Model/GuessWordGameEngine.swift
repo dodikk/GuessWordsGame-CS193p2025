@@ -104,6 +104,18 @@ public class GuessWordGameEngine
         return result
     }
     
+    public func setMasterWord(_ rawWord: String)
+    {
+        let wrappedWord = NewGameBuilder.wordFromString(rawWord)
+        let other = NewGameBuilder.fromMasterWord(masterCodeWord: wrappedWord)
+        
+        self.masterCodeWord = other.masterCodeWord
+        self.currentGuess   = other.currentGuess
+        self.isGameOver     = false
+        self.attemptHistory = []
+        self.timestampLastPlayedAt = Date.now
+    }
+    
     public func restartGame()
     {
         let other = NewGameBuilder.gameForRandomLength(from: Words.shared)
@@ -111,6 +123,7 @@ public class GuessWordGameEngine
         self.currentGuess   = other.currentGuess
         self.isGameOver     = false
         self.attemptHistory = []
+        self.timestampLastPlayedAt = Date.now
     }
     
     public func enterLetter(
