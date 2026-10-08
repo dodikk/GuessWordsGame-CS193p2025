@@ -150,8 +150,11 @@ public struct GameListHistoryView: View
     
     private func removeGame(_ singleGame: GuessWordGameEngine)
     {
-        games.removeAll(where:  { $0 == singleGame })
-        // Note: self.selection updated in List.onChange()
+        withAnimation
+        {
+            games.removeAll(where:  { $0 == singleGame })
+            // Note: self.selection updated in List.onChange()
+        }
     }
     
     private func removeItemAtSortedIndex(_ indexesToDelete: IndexSet) -> Void
@@ -172,10 +175,12 @@ public struct GameListHistoryView: View
             }
         }
         
-        // modify the state and UI
-        games.remove(atOffsets: rawDataIndices)
-        // Note: self.selection updated in List.onChange()
-        
+        withAnimation
+        {
+            // modify the state and UI
+            games.remove(atOffsets: rawDataIndices)
+            // Note: self.selection updated in List.onChange()
+        }
     } // removeItemAtSortedIndex()
     
     
@@ -183,10 +188,13 @@ public struct GameListHistoryView: View
     {
         let tmpNewGame = NewGameBuilder.gameForRandomLength(from: Words.shared)
         
-        newGame = tmpNewGame
-        games.append(tmpNewGame)
-        
-        showNewGame = true
+        withAnimation
+        {
+            newGame = tmpNewGame
+            games.append(tmpNewGame)
+            
+            showNewGame = true
+        }
     }
     
 }
