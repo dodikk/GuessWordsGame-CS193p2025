@@ -30,7 +30,7 @@ struct GameListHistoryView: View
     
     var body: some View
     {
-        NavigationSplitView
+        NavigationSplitView(columnVisibility: .constant(.all))
         {
             List
             {
