@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct GuessWordsGameApp: App
@@ -14,7 +15,7 @@ struct GuessWordsGameApp: App
     {
         WindowGroup
         {
-            GameChooserView()
+            GameChooserView().modelContainer(for: GameEntity.self)
         }
     }
 }
