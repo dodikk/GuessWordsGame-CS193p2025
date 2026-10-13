@@ -15,20 +15,20 @@ public final class CodeWordEntity
     public var game: GameEntity? = nil
     
     // MARK: - fields
-    public var rawCodeKind : String         = CodeWord.Kind.unknown.description
-    public var letterDigits: Array<String?> = []
+    public var rawCodeKind: String = CodeWord.Kind.unknown.description
+    public var wordText   : String = "" // spaces for omitted letters (might happen during guessing)
     
     
     // MARK: - init
     public init(
-          game       : GameEntity?    = nil
-        , rawCodeKind: String         = CodeWord.Kind.unknown.description
-        , etterDigits: Array<String?> = []
+          game       : GameEntity? = nil
+        , rawCodeKind: String      = CodeWord.Kind.unknown.description
+        , wordText   : String      = ""
     )
     {
         self.game         = game
         self.rawCodeKind  = rawCodeKind
-        self.letterDigits = letterDigits
+        self.wordText     = wordText
     }
     
     public init()
