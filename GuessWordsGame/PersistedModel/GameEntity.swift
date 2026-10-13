@@ -21,21 +21,22 @@ public final class GameEntity
     @Relationship(deleteRule: .cascade, inverse: \CodeWordEntity.game)
     public var attemptHistory: Array<CodeWordEntity> = []
     
-    @Relationship(deleteRule: .cascade)
     public var isGameOver: Bool = false
+    public var timestampLastPlayedAt: Date = Date.now
     
     
     // MARK: - init
     public init(
-          masterCodeWord: CodeWordEntity
-        , attemptHistory: Array<CodeWordEntity> = []
-        , isGameOver    : Bool                  = false
+          masterCodeWord       : CodeWordEntity
+        , attemptHistory       : Array<CodeWordEntity> = []
+        , isGameOver           : Bool                  = false
+        , timestampLastPlayedAt: Date                  = .now
     )
     {
-        
-        self.masterCodeWord = masterCodeWord
-        self.attemptHistory = attemptHistory
-        self.isGameOver     = isGameOver
+        self.masterCodeWord        = masterCodeWord
+        self.attemptHistory        = attemptHistory
+        self.isGameOver            = isGameOver
+        self.timestampLastPlayedAt = timestampLastPlayedAt
     }
 
     public init()
