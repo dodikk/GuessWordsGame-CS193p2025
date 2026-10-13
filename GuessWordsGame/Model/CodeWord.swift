@@ -10,17 +10,8 @@ import Foundation
 
 public struct CodeWord
 {
-    public enum Kind: Equatable
-    {
-        case master(isHidden: Bool)
-        case guess
-        case attempt(matches: [Match])
-        case unknown
-    }
-    
     public private(set) var letterDigits: Array<String?>
     public var kind: Kind
-    
     
     public var rawWord: String
     {
