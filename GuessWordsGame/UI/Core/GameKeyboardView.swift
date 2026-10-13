@@ -85,7 +85,7 @@ public struct GameKeyboardView: View
     
 } // View
 
-#Preview
+#Preview(traits: .swiftData)
 {
     GameKeyboardView(
         letterTapped:

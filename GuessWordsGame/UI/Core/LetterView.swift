@@ -113,7 +113,7 @@ where TIndicatorView: View
     }
 }
 
-#Preview
+#Preview(traits: .swiftData)
 {
     let indicatorShape = Circle()
         .frame(

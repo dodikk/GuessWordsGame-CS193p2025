@@ -147,7 +147,7 @@ fileprivate struct Selection
     static let shape = RoundedRectangle(cornerRadius: cornerRadius)
 }
 
-#Preview
+#Preview(traits: .swiftData)
 {
     CodeWordView(
         codeWordData: CodeWord(

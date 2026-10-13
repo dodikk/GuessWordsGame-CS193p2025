@@ -266,7 +266,7 @@ struct GuessWordsGameView: View
     }
 }
 
-#Preview
+#Preview(traits: .swiftData)
 {
     @Previewable @State var game =
         NewGameBuilder.gameForRandomLength(from: Words.shared)

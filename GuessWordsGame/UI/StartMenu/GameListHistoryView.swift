@@ -221,7 +221,7 @@ public struct GameListHistoryView: View
     
 }
 
-#Preview
+#Preview(traits: .swiftData)
 {
     @Previewable
     @State
