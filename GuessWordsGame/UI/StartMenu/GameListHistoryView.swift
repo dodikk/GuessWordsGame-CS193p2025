@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 public struct GameListHistoryView: View
 {
@@ -43,6 +44,48 @@ public struct GameListHistoryView: View
                     newGame = nil
                 }
             }
+        )
+    }
+    
+    @Query
+    private var rawGames: [GameEntity]
+    
+    // MARK: - init
+    public init(
+          searchTermsText: String
+        , filter         : FilterOptions
+        , selection      : Binding<GuessWordGameEngine?>
+    )
+    {
+        let normalizedSearchText = searchTermsText
+            .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
+            .uppercased()
+        
+        self._selection = selection
+        
+        let predicate = #Predicate<GameEntity>
+        {
+            game in
+            
+            (
+                    normalizedSearchText.isEmpty
+                 || game.masterCodeWord.wordText.contains(normalizedSearchText)
+                 || game.attemptHistory.filter
+                    {
+                        $0.wordText.contains(normalizedSearchText)
+                    }.count > 0
+            )
+            &&
+            (
+                      filter == FilterOptions.all
+                   || (filter == FilterOptions.onlyCompleted && game.isGameOver)
+            )
+        }
+
+        _rawGames = Query(
+              filter: predicate
+            , sort  : \GameEntity.timestampLastPlayedAt
+            , order : .reverse
         )
     }
     
