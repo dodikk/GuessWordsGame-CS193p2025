@@ -7,7 +7,7 @@
 
 import Foundation
 
-public enum Match
+public enum Match: String
 {
     case nomatch
     case exact
