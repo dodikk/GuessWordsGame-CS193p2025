@@ -15,12 +15,12 @@ public final class GameEntity
     @Relationship(deleteRule: .cascade)
     public var masterCodeWord: CodeWordEntity =
     CodeWordEntity(
-        // TODO: inject CodeWord.Kind.master()
+        rawCodeKind: CodeWord.Kind.master(isHidden: true).description
     )
     
     @Relationship(deleteRule: .cascade)
     public var currentGuess: CodeWordEntity = CodeWordEntity(
-        // TODO: inject CodeWord.Kind.guess()
+        rawCodeKind: CodeWord.Kind.guess.description
     )
     
     @Relationship(deleteRule: .cascade, inverse: \CodeWordEntity.game)
@@ -31,6 +31,20 @@ public final class GameEntity
     
     
     // MARK: - init
+    public init(
+          masterCodeWord: CodeWordEntity
+        , currentGuess  : CodeWordEntity
+        , attemptHistory: Array<CodeWordEntity>
+        , isGameOver    : Bool
+    )
+    {
+        
+        self.masterCodeWord = masterCodeWord
+        self.currentGuess   = currentGuess
+        self.attemptHistory = attemptHistory
+        self.isGameOver     = isGameOver
+    }
+
     public init()
     {
     }

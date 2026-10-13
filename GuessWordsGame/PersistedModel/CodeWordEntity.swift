@@ -15,11 +15,22 @@ public final class CodeWordEntity
     public var game: GameEntity? = nil
     
     // MARK: - fields
-    public var rawCodeKind : String         = ""
+    public var rawCodeKind : String         = CodeWord.Kind.unknown.description
     public var letterDigits: Array<String?> = []
     
     
     // MARK: - init
+    public init(
+          game       : GameEntity?    = nil
+        , rawCodeKind: String         = CodeWord.Kind.unknown.description
+        , etterDigits: Array<String?> = []
+    )
+    {
+        self.game         = game
+        self.rawCodeKind  = rawCodeKind
+        self.letterDigits = letterDigits
+    }
+    
     public init()
     {
     }
