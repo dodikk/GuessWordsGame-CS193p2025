@@ -24,6 +24,10 @@ public final class GameEntity
     public var isGameOver: Bool = false
     public var timestampLastPlayedAt: Date = Date.now
     
+    public var latestFirstAttemptsHistory: Array<CodeWordEntity>
+    {
+        attemptHistory.sorted { $0.timestampLastEdited > $1.timestampLastEdited }
+    }
     
     // MARK: - init
     public init(
