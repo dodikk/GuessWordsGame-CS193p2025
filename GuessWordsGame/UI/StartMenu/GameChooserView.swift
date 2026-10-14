@@ -18,7 +18,9 @@ struct GameChooserView: View
         NavigationSplitView(columnVisibility: .constant(.all))
         {
             GameListHistoryView(
-                selection: $selection
+                searchTermsText: ""
+              , filter         : .all
+              , selection: $selection
             )
             .navigationTitle("My Games")
         }
