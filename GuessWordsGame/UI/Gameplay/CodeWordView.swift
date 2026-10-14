@@ -151,7 +151,7 @@ fileprivate struct Selection
 {
     CodeWordView(
         codeWordData: CodeWord(
-              letterDigits: ["U", "N", "K"]
+              word: "UNK"
             , kind: .unknown
         )
     )
@@ -159,7 +159,7 @@ fileprivate struct Selection
     
     CodeWordView(
         codeWordData: CodeWord(
-              letterDigits: ["Y", "E", "S"]
+              word: "YES"
             , kind: .master(isHidden: true)
         )
     )
@@ -167,7 +167,7 @@ fileprivate struct Selection
     
     CodeWordView(
         codeWordData: CodeWord(
-              letterDigits: ["H", "O", "M", "E"]
+              word: "HOME"
             , kind: .guess
         )
     )
@@ -175,7 +175,7 @@ fileprivate struct Selection
     
     CodeWordView(
         codeWordData: CodeWord(
-              letterDigits: ["D", "O", "O", "R"] // actually "BOOK"
+              word: "DOOR" // actually "BOOK"
             , kind: .attempt(matches: [.nomatch, .exact, .exact, .nomatch])
         )
     )
@@ -183,7 +183,7 @@ fileprivate struct Selection
     
     CodeWordView(
         codeWordData: CodeWord(
-              letterDigits: ["B", "I", "L", "L"] // actually "LIME"
+              word: "BILL" // actually "LIME"
             , kind: .attempt(matches: [.nomatch, .exact, .inexact, .inexact])
         )
     )
@@ -192,7 +192,7 @@ fileprivate struct Selection
     
     CodeWordView(
         codeWordData: CodeWord(
-                letterDigits: ["A", "K", "K", "O", "R", "D"]
+                word: "AKKORD"
               , kind: .attempt(matches: [.nomatch, .inexact, .inexact, .exact, .nomatch, .nomatch])
         )
     )
@@ -200,8 +200,16 @@ fileprivate struct Selection
     
     CodeWordView(
         codeWordData: CodeWord(
-              letterDigits: ["D", "O", "G"]
+              word: "DOG"
             , kind: .attempt(matches: [.inexact, .exact, .inexact])
+        )
+    )
+    .padding(.horizontal)
+    
+    CodeWordView(
+        codeWordData: CodeWord(
+              word: "G P" // "GAP" with an  actual gap; actually "RAP"
+            , kind: .attempt(matches: [.inexact, .nomatch, .exact])
         )
     )
     .padding(.horizontal)

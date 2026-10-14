@@ -10,55 +10,44 @@ import Foundation
 
 public struct NewGameBuilder
 {
+    private static let _defaultWord = "HELLO"
+    
     private init()
     {
         // IDLE: static methods only
-    } // init
-    
-    
-    public static func stringToDigits(_ str: String) -> Array<String?>
-    {
-        let result = Array(str.uppercased().map { String($0) })
-        return result
-    }
-    
-    public static func wordFromString(_ str: String) -> CodeWord
-    {
-        let result = CodeWord(
-              letterDigits: stringToDigits(str)
-            , kind        : .master(isHidden: true)
-        )
-        
-        return result
     }
     
     public static func defaultNewGame() -> GuessWordGameEngine
     {
-        let defaultWord = CodeWord(
-              letterDigits: ["H", "E", "L", "L", "O"]
-            , kind        : .master(isHidden: true)
-        );
-        
-        let guessWord = buildEmptyGuessForMasterCodeWord(defaultWord)
-        
-        let result = GuessWordGameEngine(
-              masterCodeWord: defaultWord
-            , currentGuess  : guessWord
-            , attemptHistory: []
-        );
-        
+        let result = newGameFor(masterWord: _defaultWord)
         return result
     }
     
-    public static func fromMasterWord(masterCodeWord: CodeWord) -> GuessWordGameEngine
+    public static func newGameFor(
+        masterWord masterPlainText: String
+    ) -> GuessWordGameEngine
     {
-        let guessWord = buildEmptyGuessForMasterCodeWord(masterCodeWord)
-        
-        let result = GuessWordGameEngine(
-              masterCodeWord: masterCodeWord
-            , currentGuess  : guessWord
-            , attemptHistory: []
+        let storedMasterCode = CodeWordEntity(
+              rawCodeKind: CodeWord.Kind.master(isHidden: true).description
+            , wordText   : masterPlainText
+            , timestampLastEdited: .now
         )
+        
+        let storedEmotyGuess = CodeWordEntity(
+            rawCodeKind: CodeWord.Kind.guess.description
+          , wordText   : StringUtils.buildGuessWordFor(masterWord: masterPlainText)
+          , timestampLastEdited: .now
+      )
+        
+        let storedGame = GameEntity(
+              masterCodeWord  : storedMasterCode
+            , currentGuessWord: storedEmotyGuess
+            , attemptHistory  : []
+            , isGameOver      : false
+            , timestampLastPlayedAt: .now
+        )
+        
+        let result = GuessWordGameEngine(gameOnDisk: storedGame)
         return result
     }
     
@@ -76,8 +65,8 @@ public struct NewGameBuilder
             return defaultNewGame()
         }
         
-        let masterCodeWord = wordFromString(randomWord)
-        return fromMasterWord(masterCodeWord: masterCodeWord)
+        let result = newGameFor(masterWord: randomWord)
+        return result
     }
     
     public static func gameForRandomLength(from words : Words) -> GuessWordGameEngine
@@ -91,23 +80,16 @@ public struct NewGameBuilder
         return result
     }
     
-    public static func buildEmptyGuessForMasterCodeWord(
-        _ masterCodeWord: CodeWord
-    ) -> CodeWord
+    public static func generateTextOfRandomLength(
+        from words : Words
+    ) -> String
     {
-        let guessEmptyDigits = Array(
-              repeating: Optional<String>.none
-            , count    : masterCodeWord.letterDigits.count
-        )
+        let wantedWordLength = Int.random(in: GameSizeRanges.itemsCountRange)
+        let mayberResult = words.random(length: wantedWordLength)
         
-        let guessWord = CodeWord(
-              letterDigits: guessEmptyDigits
-            , kind        : .guess
-        )
-        
-        return guessWord
+        let result = mayberResult ?? _defaultWord
+        return result
     }
-    
 } // struct
 
 

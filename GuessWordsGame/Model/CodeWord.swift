@@ -8,29 +8,73 @@
 import Foundation
 
 
-public struct CodeWord
+public class CodeWord
 {
-    public private(set) var letterDigits: Array<String?>
-    public var kind: Kind
+    // MARK: - fields
+    public private(set) var wordOnDisk: CodeWordEntity
+
     
-    public var rawWord: String
+    // MARK: - init
+    public init(wordOnDisk: CodeWordEntity)
     {
-        let result =
-            letterDigits
-                .flatMap
-                {
-                    guard let validLetter = $0
-                    else
-                    {
-                        return [] as Array<String>
-                    }
-                    
-                    return [validLetter]
-                }
-                .joined(separator: "")
-                .uppercased()
+        self.wordOnDisk = wordOnDisk
+    }
+    
+    public init(word: String, kind: Kind)
+    {
+        self.wordOnDisk = CodeWordEntity(
+            game               : nil
+          , rawCodeKind        : kind.description
+          , wordText           : word
+          , timestampLastEdited: .now
+        )
+    }
+    
+    // MARK: - readonly
+    public var letterDigits: Array<String?>
+    {
+        StringUtils.stringToLetterDigits(self.rawWord)
+    }
+    
+    public var kind: Kind
+    {
+        get
+        {
+            Kind(wordOnDisk.rawCodeKind)
+        }
+        set
+        {
+            wordOnDisk.rawCodeKind = newValue.description
+        }
+    }
+    
+    public private(set) var rawWord: String
+    {
+        get
+        {
+            wordOnDisk.wordText
+        }
+        set
+        {
+            wordOnDisk.wordText = newValue
+        }
         
-        return result
+//        let result =
+//            letterDigits
+//                .flatMap
+//                {
+//                    guard let validLetter = $0
+//                    else
+//                    {
+//                        return [] as Array<String>
+//                    }
+//                    
+//                    return [validLetter]
+//                }
+//                .joined(separator: "")
+//                .uppercased()
+//        
+//        return result
     }
     
     public var hasAllDigits: Bool
@@ -62,7 +106,7 @@ public struct CodeWord
         }
     }
     
-    mutating
+    // MARK: - mutating
     public func setLetter(_ letter: String, atIndex index: Int)
     {
         guard (0..<letterDigits.count).contains(index)
@@ -71,11 +115,15 @@ public struct CodeWord
             // TODO: maybe more error handling here
             return
         }
-        
-        self.letterDigits[index] = letter
+    
+        self.wordOnDisk.wordText =
+            StringUtils.relpaceSingleCharacter(
+                  in  : self.wordOnDisk.wordText
+                , at  : index
+                , with: letter
+            )
     }
     
-    mutating
     public func removeLetter(atIndex index: Int)
     {
         guard (0..<letterDigits.count).contains(index)
@@ -84,11 +132,15 @@ public struct CodeWord
             // TODO: maybe more error handling here
             return
         }
-        
-        self.letterDigits[index] = Optional<String>.none
+    
+        self.wordOnDisk.wordText =
+            StringUtils.relpaceSingleCharacter(
+                  in  : self.wordOnDisk.wordText
+                , at  : index
+                , with: " "
+            )
     }
     
-    mutating
     public func revealMasterCodeWord()
     {
         switch self.kind
@@ -100,6 +152,7 @@ public struct CodeWord
             return
         }
     }
+    
 }
 
 

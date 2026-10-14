@@ -111,8 +111,8 @@ public struct GameEditorView: View
 #Preview(traits: .swiftData)
 {
     @Previewable
-    var game = GuessWordGameEngine(masterCodeWord: NewGameBuilder.wordFromString("HELLO"))
-    
+    var game = NewGameBuilder.newGameFor(masterWord: "HELLO")
+        
     GameEditorView(game: game)
     {
         print("[preview] game submitted")

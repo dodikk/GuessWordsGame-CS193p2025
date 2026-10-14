@@ -14,13 +14,59 @@ import Foundation
 @Observable
 public class GuessWordGameEngine
 {
-    public private(set) var masterCodeWord: CodeWord
-    public private(set) var currentGuess  : CodeWord
-    public private(set) var attemptHistory: Array<CodeWord>
-    public private(set) var isGameOver = false
+    // MARK: - stored data
+    public private(set) var gameOnDisk: GameEntity
+    
+    
+    public var masterCodeWord: CodeWord
+    {
+        CodeWord(wordOnDisk: gameOnDisk.masterCodeWord)
+    }
+
+    public var attemptHistory: Array<CodeWord>
+    {
+        gameOnDisk.attemptHistory
+            .sorted { $0.timestampLastEdited > $1.timestampLastEdited }
+            .map    { CodeWord(wordOnDisk: $0) }
+    }
+    
+    public private(set) var isGameOver: Bool
+    {
+        get
+        {
+            gameOnDisk.isGameOver
+        }
+        set
+        {
+            gameOnDisk.isGameOver = newValue
+        }
+    }
     
     // T4-3. The games in the List must be sorted with the most-recently-played game
     public private(set) var timestampLastPlayedAt: Date
+    {
+        get
+        {
+            gameOnDisk.timestampLastPlayedAt
+        }
+        set
+        {
+            gameOnDisk.timestampLastPlayedAt = newValue
+        }
+    }
+
+
+    // MARK: - not stored temporary data
+    
+    // Note persisted by design, losing this info does not matter
+    //
+    public var currentGuess: CodeWord
+    {
+        CodeWord(wordOnDisk: gameOnDisk.currentGuessWord)
+    }
+    
+    
+    
     
     // T4-4. The List of games should show the last word attempted in each game
     // along with its proper peg-matching indication,
@@ -39,13 +85,14 @@ public class GuessWordGameEngine
             // or something similar
             // to indicate that no attempts have been made yet.
             //
-            var emptyHiddenWord = NewGameBuilder.buildEmptyGuessForMasterCodeWord(masterCodeWord)
-            emptyHiddenWord.kind = .master(isHidden: true)
-            
-            return emptyHiddenWord
+//            let emptyHiddenWord = NewGameBuilder.buildEmptyGuessForMasterCodeWord(masterCodeWord)
+//            emptyHiddenWord.kind = .master(isHidden: true)
+//            return emptyHiddenWord
+            //
+            return nil
         }
         
-        return attemptHistory.last
+        return attemptHistory.first
     }
     
     // T4-6. The List of games should also show
@@ -53,34 +100,16 @@ public class GuessWordGameEngine
     // that have been tried (so far)
     // for each game.
     //
-    public private(set) var numberOfAttempts: Int = 0
-    
-    public init(
-          masterCodeWord: CodeWord
-        , currentGuess  : CodeWord
-        , attemptHistory: Array<CodeWord> = []
-        , isGameOver    : Bool            = false
-    )
+    public var numberOfAttempts: Int
     {
-        self.masterCodeWord = masterCodeWord
-        self.currentGuess   = currentGuess
-        self.attemptHistory = attemptHistory
-        self.isGameOver     = isGameOver
-        self.timestampLastPlayedAt = .now
+        self.gameOnDisk.attemptHistory.count
     }
     
-    public convenience init(masterCodeWord: CodeWord)
+    public init(gameOnDisk: GameEntity)
     {
-        let emptyMasterCode = NewGameBuilder.buildEmptyGuessForMasterCodeWord(masterCodeWord)
-        
-        self.init(
-              masterCodeWord: masterCodeWord
-            , currentGuess  : emptyMasterCode
-            , attemptHistory: []
-            , isGameOver    : false
-        )
+        self.gameOnDisk = gameOnDisk
     }
-    
+
     public var wordLength: Int
     {
         masterCodeWord.letterDigits.count
@@ -106,24 +135,18 @@ public class GuessWordGameEngine
     
     public func setMasterWord(_ rawWord: String)
     {
-        let wrappedWord = NewGameBuilder.wordFromString(rawWord)
-        let other = NewGameBuilder.fromMasterWord(masterCodeWord: wrappedWord)
-        
-        self.masterCodeWord = other.masterCodeWord
-        self.currentGuess   = other.currentGuess
-        self.isGameOver     = false
-        self.attemptHistory = []
-        self.timestampLastPlayedAt = Date.now
+        gameOnDisk.masterCodeWord.wordText = rawWord
+        gameOnDisk.currentGuessWord.wordText =
+            StringUtils.buildGuessWordFor(masterWord: rawWord)
+        gameOnDisk.isGameOver = false
+        gameOnDisk.attemptHistory = []
+        gameOnDisk.timestampLastPlayedAt = Date.now
     }
     
     public func restartGame()
     {
-        let other = NewGameBuilder.gameForRandomLength(from: Words.shared)
-        self.masterCodeWord = other.masterCodeWord
-        self.currentGuess   = other.currentGuess
-        self.isGameOver     = false
-        self.attemptHistory = []
-        self.timestampLastPlayedAt = Date.now
+        let txtMasterWord = NewGameBuilder.generateTextOfRandomLength(from: Words.shared)
+        self.setMasterWord(txtMasterWord)
     }
     
     public func enterLetter(
@@ -156,21 +179,22 @@ public class GuessWordGameEngine
     public func submitCurrentGuess()
     {
         self.timestampLastPlayedAt = .now
-        self.numberOfAttempts = self.numberOfAttempts + 1
         
         let matchedLetterHints = GuessWordGameEngine.compareWords(
               guess : self.currentGuess
             , master: self.masterCodeWord
         )
         
-        let matchAsGuess = CodeWord(
-              letterDigits: self.currentGuess.letterDigits
-            , kind: .attempt(matches: matchedLetterHints)
+        let matchAsGuess = CodeWordEntity(
+            rawCodeKind: CodeWord.Kind.attempt(matches: matchedLetterHints).description
+          , wordText: self.currentGuess.rawWord
+          , timestampLastEdited: .now
         )
+        gameOnDisk.attemptHistory.append(matchAsGuess)
         
-        self.attemptHistory.append(matchAsGuess)
-        self.currentGuess =
-            NewGameBuilder.buildEmptyGuessForMasterCodeWord(self.masterCodeWord)
+        
+        gameOnDisk.currentGuessWord.wordText =
+            StringUtils.buildGuessWordFor(masterWord: masterCodeWord.rawWord)
         
         
         let isGameOver = self.wordLength == (matchedLetterHints.count { $0 == .exact })
