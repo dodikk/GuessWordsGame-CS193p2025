@@ -57,11 +57,14 @@ public struct GameListHistoryView: View
         , selection      : Binding<GuessWordGameEngine?>
     )
     {
-        let normalizedSearchText = searchTermsText
+        let normalizedSearchText: String = searchTermsText
             .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
             .uppercased()
         
         self._selection = selection
+        
+        let isFilterAllowsAll = filter == FilterOptions.all
+        let isFilterCompletedChosen = filter == FilterOptions.onlyCompleted
         
         let predicate = #Predicate<GameEntity>
         {
@@ -77,8 +80,8 @@ public struct GameListHistoryView: View
             )
             &&
             (
-                      filter == FilterOptions.all
-                   || (filter == FilterOptions.onlyCompleted && game.isGameOver)
+                      isFilterAllowsAll
+                   || (isFilterCompletedChosen && game.isGameOver)
             )
         }
 
@@ -133,6 +136,9 @@ public struct GameListHistoryView: View
                 noDataPlaceholderView
             }
         } // List.overlay
+        //
+        // TODO: uncomment and figure out copy semantics of swift-data
+        //
         .toolbar
         {
             ToolbarItem(placement: .primaryAction)
@@ -272,6 +278,10 @@ public struct GameListHistoryView: View
     
     NavigationStack
     {
-        GameListHistoryView(selection: $selection)
+        GameListHistoryView(
+              searchTermsText: ""
+            , filter         : .all
+            , selection      : $selection
+        )
     }
 }
