@@ -10,13 +10,17 @@ import SwiftData
 
 public struct GameListHistoryView: View
 {
+    @Environment(\.modelContext) var modelContext
+    
     // MARK: - Data IN
     @Binding
     public private(set) var selection: GuessWordGameEngine?
     
     // MARK: - Data owned by me
-    @State
-    private var games: Array<GuessWordGameEngine> = []
+    private var games: Array<GuessWordGameEngine>
+    {
+        rawGames.map { GuessWordGameEngine(gameOnDisk: $0) }
+    }
     
     @State
     private var newGame: GuessWordGameEngine? = nil
@@ -211,11 +215,33 @@ public struct GameListHistoryView: View
     {
         if let newGame
         {
-            let newGameDeepCopy = GuessWordGameEngine(masterCodeWord: newGame.masterCodeWord)
+            let storedMasterCodeCopy = CodeWordEntity(
+                  rawCodeKind: CodeWord.Kind.master(isHidden: true).description
+                , wordText   : newGame.masterCodeWord.rawWord
+            )
+            
+            let storedGuessStubCopy = CodeWordEntity(
+                  rawCodeKind: CodeWord.Kind.guess.description
+                , wordText   : newGame.currentGuess.rawWord
+            )
+            
+            let storedNewGameDeepCopy =
+                GameEntity(
+                      masterCodeWord: storedMasterCodeCopy
+                    , currentGuessWord: storedGuessStubCopy
+                )
+            let newGameDeepCopy = GuessWordGameEngine(gameOnDisk: storedNewGameDeepCopy)
+            
+            
+            
             GameEditorView(game: newGameDeepCopy)
             {
-                games.append(newGameDeepCopy)
-                selection = newGameDeepCopy
+                if rawGames.contains(newGame.gameOnDisk)
+                {
+                    modelContext.delete(newGame.gameOnDisk)
+                }
+                
+                modelContext.insert(newGameDeepCopy.gameOnDisk)
             }
         }
     } // var gameEditor
@@ -223,38 +249,16 @@ public struct GameListHistoryView: View
     
     private func removeGame(_ singleGame: GuessWordGameEngine)
     {
-        withAnimation
-        {
-            games.removeAll(where:  { $0 == singleGame })
-            // Note: self.selection updated in List.onChange()
-        }
+        modelContext.delete(singleGame.gameOnDisk)
     }
     
     private func removeItemAtSortedIndex(_ indexesToDelete: IndexSet) -> Void
     {
-        // convert from self.sortedGames.index ==> self.games.index
-        let rawDataIndicesArr = indexesToDelete.map
+        for singleIndex in indexesToDelete
         {
-            let item = sortedGames[$0]
-            let rawIndex = games.firstIndex(of: item)
-            return rawIndex
+            modelContext.delete(sortedGames[singleIndex].gameOnDisk)
         }
-        var rawDataIndices = IndexSet()
-        rawDataIndicesArr.forEach
-        {
-            if let singleIndex = $0
-            {
-                rawDataIndices.insert(singleIndex)
-            }
-        }
-        
-        withAnimation
-        {
-            // modify the state and UI
-            games.remove(atOffsets: rawDataIndices)
-            // Note: self.selection updated in List.onChange()
-        }
-    } // removeItemAtSortedIndex()
+    }
     
     
     private func didTapNewGameButton() -> Void
@@ -264,11 +268,9 @@ public struct GameListHistoryView: View
         withAnimation
         {
             newGame = tmpNewGame
-            // games.append(tmpNewGame)
         }
     }
-    
-}
+} // struct GameListHistoryView
 
 #Preview(traits: .swiftData)
 {
