@@ -9,9 +9,21 @@ import Foundation
 
 extension GameListHistoryView
 {
-    public enum FilterOptions
+    public enum FilterOptions: CaseIterable
     {
         case all
         case onlyCompleted
-    }
-}
+        
+        public var title: String
+        {
+            switch self
+            {
+            case .all:
+                return "Show all"
+                
+            case .onlyCompleted:
+                return "Only completed games"
+            }
+        }
+    } // enum
+} // extension

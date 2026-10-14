@@ -12,17 +12,35 @@ struct GameChooserView: View
     @State
     private var selection: GuessWordGameEngine?
     
+    @State
+    private var searchTerms: String = ""
+    
+    @State
+    private var selectedFilterOption: GameListHistoryView.FilterOptions = .all
     
     var body: some View
     {
         NavigationSplitView(columnVisibility: .constant(.all))
         {
-            GameListHistoryView(
-                searchTermsText: ""
-              , filter         : .all
-              , selection: $selection
-            )
-            .navigationTitle("My Games")
+            VStack
+            {
+                Picker("Games Filter", selection: $selectedFilterOption)
+                {
+                    ForEach(GameListHistoryView.FilterOptions.allCases.indices, id: \.self)
+                    {
+                        Text(GameListHistoryView.FilterOptions.allCases[$0].title)
+                    }
+                }
+                
+                GameListHistoryView(
+                      searchTermsText: searchTerms
+                    , filter         : selectedFilterOption
+                    , selection      : $selection
+                )
+                .navigationTitle("My Games")
+                .searchable(text: $searchTerms)
+                .animation(.default, value: searchTerms)
+            }
         }
         detail:
         {
