@@ -26,7 +26,7 @@ public class GuessWordGameEngine
     public var attemptHistory: Array<CodeWord>
     {
         gameOnDisk.attemptHistory
-            .sorted { $0.timestampLastEdited > $1.timestampLastEdited }
+            .sorted { $0.timestampLastEdited < $1.timestampLastEdited }
             .map    { CodeWord(wordOnDisk: $0) }
     }
     
