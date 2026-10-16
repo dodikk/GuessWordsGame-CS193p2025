@@ -9,8 +9,8 @@ import SwiftUI
 
 public typealias fCodewordLetterTapped = (Int) -> Void
 
-struct CodeWordView: View
-{
+public struct CodeWordView: View
+{    
     // MARK: Data In
     public let codeWordData: CodeWord
     
@@ -35,7 +35,7 @@ struct CodeWordView: View
     }
     
     // MARK: - body
-    var body: some View
+    public var body: some View
     {
         HStack
         {
