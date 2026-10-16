@@ -12,6 +12,9 @@ public struct GameListHistoryView: View
 {
     @Environment(\.modelContext) var modelContext
     
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass  ) private var verticalSizeClass
+    
     // MARK: - Data IN
     @Binding
     public private(set) var selection: GuessWordGameEngine?
@@ -126,8 +129,16 @@ public struct GameListHistoryView: View
         }
         .onAppear
         {
-            newGame   = nil
-            selection = self.sortedGames.first
+            if (horizontalSizeClass != .compact)
+            {
+                //
+                // causes unwanted side-effects on iphone
+                // need this logic on ipad
+                // therefore if
+                //
+                newGame   = nil
+                selection = self.sortedGames.first
+            }
         }
         .onDisappear
         {
