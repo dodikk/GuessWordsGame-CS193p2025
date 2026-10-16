@@ -145,6 +145,19 @@ public struct GameListHistoryView: View
         //
         .toolbar
         {
+            ToolbarItem(placement: .principal)
+            {
+                // Explicit view for flexible customization
+                // =====
+                // .navigationTitle("My Games")
+                // .navigationBarTitleDisplayMode(.inline)
+                // =====
+                //
+                Text("My Games").font(.title)
+            }
+            .visibilityPriority(.high)
+            
+            
             ToolbarItem(placement: .primaryAction)
             {
                 Button(
@@ -160,6 +173,8 @@ public struct GameListHistoryView: View
                     gameEditor
                 }
             }
+            .visibilityPriority(.high)
+            
         } // List.toolbar
     } // var body
     

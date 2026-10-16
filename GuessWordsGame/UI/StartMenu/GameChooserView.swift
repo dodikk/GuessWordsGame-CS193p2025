@@ -26,27 +26,36 @@ struct GameChooserView: View
             {
                 Picker("Games Filter", selection: $selectedFilterOption)
                 {
-                    ForEach(GameListHistoryView.FilterOptions.allCases.indices, id: \.self)
+                    ForEach(GameListHistoryView.FilterOptions.allCases, id: \.self)
                     {
-                        Text(GameListHistoryView.FilterOptions.allCases[$0].title)
-                    }
+                        Text($0.title).tag($0)
+                    } // ForEach
                 }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
                 
                 GameListHistoryView(
                       searchTermsText: searchTerms
                     , filter         : selectedFilterOption
                     , selection      : $selection
                 )
-                .navigationTitle("My Games")
-                .searchable(text: $searchTerms)
+//                .navigationTitle("My Games")
+//                .navigationBarTitleDisplayMode(.inline)
                 .animation(.default, value: searchTerms)
-            }
-        }
+            } // VStack
+            .searchable(
+                    text     : $searchTerms
+                  , placement: .navigationBarDrawer
+                  , prompt   : "Master word or some guess"
+            )
+        } // NavigationSplitView
         detail:
         {
             gameSplitViewDetails
         }
         .navigationSplitViewStyle(.balanced)
+        
+        
     } // body
     
     
