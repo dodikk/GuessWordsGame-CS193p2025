@@ -242,6 +242,9 @@ public struct GuessWordsGameView: View
         {
             game.submitCurrentGuess()
             selection = 0
+            
+            // TODO: maybe wrap in task on another thread
+            try? modelContext.save()
         }
     }
 }
