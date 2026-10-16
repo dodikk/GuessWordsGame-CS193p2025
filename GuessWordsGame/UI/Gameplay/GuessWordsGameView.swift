@@ -6,13 +6,15 @@
 //
 
 import SwiftUI
+import SwiftData
 
 
-struct GuessWordsGameView: View
+public struct GuessWordsGameView: View
 {
 //    // MARK: Data In
 //    @Environment(\.words) var words
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) var modelContext
     
     // MARK: Data In
     public private(set) var game: GuessWordGameEngine
@@ -31,7 +33,7 @@ struct GuessWordsGameView: View
     
     
     // MARK: - body
-    var body: some View
+    public var body: some View
     {
         VStack(alignment: .center)
         {
@@ -135,12 +137,12 @@ struct GuessWordsGameView: View
             //
             ScrollView
             {
-                ForEach(game.attemptHistory.indices.reversed(), id: \.self)
+                ForEach(game.attemptHistory, id: \.rawWord)
                 {
-                    attemptIndex in
+                    singleAttempt in
                     
                     CodeWordView(
-                        codeWordData: game.attemptHistory[attemptIndex]
+                        codeWordData: singleAttempt
                     )
                     .padding(.horizontal, 10)
                     .transition(
@@ -195,25 +197,25 @@ struct GuessWordsGameView: View
             }
             
         } // VStack
-        .navigationBarBackButtonHidden(
-            // [workaround] custom back button to avoid unwanted popover
-            // https://stackoverflow.com/questions/56571349/custom-back-button-for-navigationviews-navigation-bar-in-swiftui
-            //
-            true
-        )
-        .toolbar
-        {
-            ToolbarItem(placement: .topBarLeading)
-            {
-                Button(action:
-                {
-                    dismiss()
-                })
-                {
-                    Label("Back", systemImage: "chevron.backward")
-                }
-            }
-        }
+//        .navigationBarBackButtonHidden(
+//            // [workaround] custom back button to avoid unwanted popover
+//            // https://stackoverflow.com/questions/56571349/custom-back-button-for-navigationviews-navigation-bar-in-swiftui
+//            //
+//            true
+//        )
+//        .toolbar
+//        {
+//            ToolbarItem(placement: .topBarLeading)
+//            {
+//                Button(action:
+//                {
+//                    dismiss()
+//                })
+//                {
+//                    Label("Back", systemImage: "chevron.backward")
+//                }
+//            }
+//        }
         
     } // body
     
