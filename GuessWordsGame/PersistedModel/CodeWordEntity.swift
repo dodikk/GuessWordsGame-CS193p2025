@@ -12,6 +12,7 @@ import SwiftData
 public final class CodeWordEntity
 {
     // MARK: foreign key, reverse relationship
+    // TODO: add it back to ctor() when needed
     public var game: GameEntity? = nil
     
     // MARK: - fields
@@ -22,13 +23,11 @@ public final class CodeWordEntity
     
     // MARK: - init
     public init(
-          game               : GameEntity? = nil
-        , rawCodeKind        : String      = CodeWord.Kind.unknown.description
-        , wordText           : String      = ""
-        , timestampLastEdited: Date        = .now
+          rawCodeKind        : String = CodeWord.Kind.unknown.description
+        , wordText           : String = ""
+        , timestampLastEdited: Date   = .now
     )
     {
-        self.game                = game
         self.rawCodeKind         = rawCodeKind
         self.wordText            = wordText
         self.timestampLastEdited = timestampLastEdited

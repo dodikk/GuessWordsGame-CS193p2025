@@ -23,8 +23,7 @@ public class CodeWord
     public init(word: String, kind: Kind)
     {
         self.wordOnDisk = CodeWordEntity(
-            game               : nil
-          , rawCodeKind        : kind.description
+            rawCodeKind        : kind.description
           , wordText           : word
           , timestampLastEdited: .now
         )
