@@ -243,11 +243,14 @@ public struct GuessWordsGameView: View
             game.submitCurrentGuess()
             selection = 0
             
-            // TODO: maybe wrap in task on another thread
-            try? modelContext.save()
-        }
-    }
-}
+            if modelContext.hasChanges
+            {
+                // Task.detached
+                try? modelContext.save()
+            }
+        } // withAnimation
+    } // onSubmitButtonTapped()
+} // struct GuessWordsGameView
 
 #Preview(traits: .swiftData)
 {
