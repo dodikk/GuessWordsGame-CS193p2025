@@ -26,7 +26,7 @@ public class GuessWordGameEngine
     public var attemptHistory: Array<CodeWord>
     {
         gameOnDisk.attemptHistory
-            .sorted { $0.timestampLastEdited < $1.timestampLastEdited }
+            .sorted { $0.timestampLastEdited > $1.timestampLastEdited }
             .map    { CodeWord(wordOnDisk: $0) }
     }
     
@@ -246,11 +246,12 @@ extension GuessWordGameEngine: Identifiable, Hashable
         , rhs: borrowing GuessWordGameEngine
     ) -> Bool
     {
-        lhs.id == rhs.id
+        lhs.gameOnDisk == rhs.gameOnDisk
     }
     
     public func hash(into hasher: inout Hasher)
     {
-        hasher.combine(self.id)
+        hasher.combine("class GuessWordGameEngine wrapper of GameEntity")
+        hasher.combine(self.gameOnDisk.id)
     }
 }

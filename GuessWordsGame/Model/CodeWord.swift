@@ -155,10 +155,26 @@ public class CodeWord
 }
 
 
-extension CodeWord: Identifiable
+extension CodeWord: Identifiable, Hashable
 {
+    public static func == (
+          lhs: borrowing CodeWord
+        , rhs: borrowing CodeWord
+    ) -> Bool
+    {
+        // compare SwiftData entities by ref should be fine by now
+        //
+        lhs.wordOnDisk == rhs.wordOnDisk
+    }
+    
     public var id: String
     {
         return self.rawWord
+    }
+    
+    public func hash(into hasher: inout Hasher)
+    {
+        hasher.combine("class CodeWord wrapper of CodeWordEntity")
+        hasher.combine(self.wordOnDisk.id)
     }
 }
