@@ -22,7 +22,7 @@ extension GameListHistoryView
                 return "Show all"
                 
             case .onlyCompleted:
-                return "Only completed games"
+                return "Completed Only"
             }
         }
     } // enum
