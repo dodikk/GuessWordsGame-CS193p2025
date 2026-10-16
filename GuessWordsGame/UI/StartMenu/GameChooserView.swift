@@ -24,15 +24,7 @@ struct GameChooserView: View
         {
             VStack
             {
-                Picker("Games Filter", selection: $selectedFilterOption)
-                {
-                    ForEach(GameListHistoryView.FilterOptions.allCases, id: \.self)
-                    {
-                        Text($0.title).tag($0)
-                    } // ForEach
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
+                gamesFilterPickerView
                 
                 GameListHistoryView(
                       searchTermsText: searchTerms
@@ -58,6 +50,19 @@ struct GameChooserView: View
         
     } // body
     
+    @ViewBuilder
+    private var gamesFilterPickerView: some View
+    {
+        Picker("Games Filter", selection: $selectedFilterOption)
+        {
+            ForEach(GameListHistoryView.FilterOptions.allCases, id: \.self)
+            {
+                Text($0.title).tag($0)
+            } // ForEach
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal)
+    }
     
     @ContentBuilder
     private var gameSplitViewDetails: some View
