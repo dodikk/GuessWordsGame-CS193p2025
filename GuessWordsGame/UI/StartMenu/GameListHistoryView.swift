@@ -119,7 +119,7 @@ public struct GameListHistoryView: View
         .onChange(of: games)
         {
             if let selection
-             , !games.contains(selection)
+            , !games.contains(where: { $0.gameOnDisk == selection.gameOnDisk })
             {
                 self.selection = sortedGames.first
             }
