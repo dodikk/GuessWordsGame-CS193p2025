@@ -25,24 +25,87 @@ public final class DataActorFactory: Sendable
     public let sharedModelContainer: ModelContainer =
     {
         let schema = Schema([GameEntity.self, CodeWordEntity.self])
-      let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        let modelConfiguration = ModelConfiguration(
+              schema: schema
+            , isStoredInMemoryOnly: false
+        )
 
-      do {
-        return try ModelContainer(for: schema, configurations: [modelConfiguration])
-      } catch {
-        fatalError("Could not create ModelContainer: \(error)")
-      }
+        do
+        {
+            return try ModelContainer(
+                  for: schema
+                , configurations: [modelConfiguration]
+            )
+        }
+        catch
+        {
+            fatalError("Could not create ModelContainer: \(error)")
+        }
     }()
 
-    public let previewContainer: ModelContainer = {
-      let schema = Schema(CurrentScheme.models)
-      let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-      do {
-        return try ModelContainer(for: schema, configurations: [modelConfiguration])
-      } catch {
-        fatalError("Could not create ModelContainer: \(error)")
-      }
+    public let previewContainer: ModelContainer =
+    {
+        let schema = Schema([GameEntity.self, CodeWordEntity.self])
+        let modelConfiguration = ModelConfiguration(
+              schema: schema
+            , isStoredInMemoryOnly: true
+        )
+        do
+        {
+            return try ModelContainer(
+                  for: schema
+                , configurations: [modelConfiguration]
+            )
+        }
+        catch
+        {
+            fatalError("Could not create ModelContainer: \(error)")
+        }
     }()
+    
+    
+    public func getDataActorBuilder(preview: Bool = false) ->
+        @Sendable () async -> CodeWordEditActor
+    {
+        let container = preview ? previewContainer : sharedModelContainer
+        return { CodeWordEditActor(modelContainer: container) }
+    }
+
+    public func getDataActorBuilderWithMainContext(preview: Bool = false) ->
+        @Sendable @MainActor () async -> CodeWordEditActor
+    {
+      let container = preview ? previewContainer : sharedModelContainer
+      return { CodeWordEditActor(modelContainer: container, mainActor: true) }
+    }
 }
 
 
+
+
+public struct DataActorBuilderKey: EnvironmentKey
+{
+    public static let defaultValue: @Sendable () async -> CodeWordEditActor? = { nil }
+}
+
+extension EnvironmentValues
+{
+    public var buildDataActorBackground: @Sendable () async -> CodeWordEditActor?
+    {
+        get { self[DataActorBuilderKey.self] }
+        set { self[DataActorBuilderKey.self] = newValue }
+    }
+}
+
+public struct MainActorDataHandlerKey: EnvironmentKey
+{
+    public static let defaultValue: @Sendable @MainActor () async -> CodeWordEditActor? = { nil }
+}
+
+extension EnvironmentValues
+{
+    public var buildDataActorMain: @Sendable @MainActor () async -> CodeWordEditActor?
+    {
+        get { self[MainActorDataHandlerKey.self] }
+        set { self[MainActorDataHandlerKey.self] = newValue }
+    }
+}
