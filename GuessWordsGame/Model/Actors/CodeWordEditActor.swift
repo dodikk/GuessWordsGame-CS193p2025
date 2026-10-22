@@ -18,7 +18,7 @@ public actor CodeWordEditActor
     )
     {
         //
-        // https://github.com/fatbobman/SwiftDataConcurrencyDemo/
+        // workaround for update operations in nested sub-views https://github.com/fatbobman/SwiftDataConcurrencyDemo/
         //
         let modelContext = modelContainer.mainContext
         self.modelExecutor = DefaultSerialModelExecutor(modelContext: modelContext)
