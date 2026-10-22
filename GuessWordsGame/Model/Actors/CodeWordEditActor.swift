@@ -1,0 +1,193 @@
+//
+//  CodeWordEditActor.swift
+//  GuessWordsGame
+//
+//  Created by dodd on 22.10.2026.
+//
+
+import Foundation
+import SwiftData
+
+@ModelActor
+public actor CodeWordEditActor
+{
+    @MainActor
+    public init(
+          modelContainer: ModelContainer
+        , mainActor _   : Bool
+    )
+    {
+        //
+        // https://github.com/fatbobman/SwiftDataConcurrencyDemo/
+        //
+        let modelContext = modelContainer.mainContext
+        self.modelExecutor = DefaultSerialModelExecutor(modelContext: modelContext)
+        self.modelContainer = modelContainer
+    }
+}
+
+extension CodeWordEditActor
+{
+    // MARK: - GameEntity
+    public func setMasterWordForGame(
+          id: PersistentIdentifier
+        , word rawWord: String
+    ) throws
+    {
+        guard let gameOnDisk = self[id, as: GameEntity.self]
+        else
+        {
+            return
+        }
+        
+        gameOnDisk.masterCodeWord.wordText = rawWord
+        gameOnDisk.currentGuessWord.wordText =
+            StringUtils.buildGuessWordFor(masterWord: rawWord)
+        gameOnDisk.isGameOver = false
+        gameOnDisk.attemptHistory = []
+        gameOnDisk.timestampLastPlayedAt = Date.now
+    }
+    
+    public func submitCurrentGuessForGame(
+        id: PersistentIdentifier
+    ) throws
+    {
+        guard let gameOnDisk = self[id, as: GameEntity.self]
+        else
+        {
+            return
+        }
+        
+        gameOnDisk.timestampLastPlayedAt = .now
+        
+        let matchedLetterHints =
+        
+        
+        GameUtils.compareWords(
+            guessLetterDigits : StringUtils.stringToLetterDigits(gameOnDisk.currentGuessWord.wordText)
+            , masterLetterDigits: StringUtils.stringToLetterDigits(gameOnDisk.masterCodeWord.wordText)
+        )
+        
+        let matchAsGuess = CodeWordEntity(
+            rawCodeKind: CodeWord.Kind.attempt(matches: matchedLetterHints).description
+            , wordText: gameOnDisk.currentGuessWord.wordText
+          , timestampLastEdited: .now
+        )
+        gameOnDisk.attemptHistory.append(matchAsGuess)
+        
+        
+        gameOnDisk.currentGuessWord.wordText =
+            StringUtils.buildGuessWordFor(masterWord: gameOnDisk.masterCodeWord.wordText)
+        
+        
+        let wordLength = gameOnDisk.masterCodeWord.wordText.count
+        
+        let isGameOver = wordLength == (matchedLetterHints.count { $0 == .exact })
+        gameOnDisk.isGameOver = isGameOver
+        if (isGameOver)
+        {
+            try implRevealMasterCodeWord(
+                id: gameOnDisk.masterCodeWord.persistentModelID
+                , shouldSave: false
+            )
+        }
+        
+        try modelContext.save()
+    }
+}
+
+extension CodeWordEditActor
+{
+    // MARK: - CodeWordEntity
+    public func revealMasterCodeWord(
+        id: PersistentIdentifier
+    ) throws
+    {
+        try implRevealMasterCodeWord(
+            id: id
+            , shouldSave: true
+        )
+    }
+    
+    fileprivate func implRevealMasterCodeWord(
+          id: PersistentIdentifier
+        , shouldSave: Bool
+    ) throws
+    {
+        guard let wordEntity = self[id, as: CodeWordEntity.self]
+        else
+        {
+            return
+        }
+        
+        let parsedWordKind = CodeWord.Kind(wordEntity.rawCodeKind)
+        switch parsedWordKind
+        {
+        case .master:
+            wordEntity.rawCodeKind = CodeWord.Kind.master(isHidden: false).description
+            if shouldSave
+            {
+                try modelContext.save()
+            }
+            return
+            
+        default:
+            return
+        }
+    }
+    
+    public func setLetterInWord(
+          id: PersistentIdentifier
+        , letter: String
+        , atIndex index: Int
+    ) throws
+    {
+        try implSetLetterInWord(
+              id: id
+            , letter: letter
+            , atIndex: index
+        )
+    }
+    
+    public func removeLetterInWord(
+          id: PersistentIdentifier
+        , atIndex index: Int
+    ) throws
+    {
+        try implSetLetterInWord(
+              id: id
+            , letter: " "
+            , atIndex: index
+        )
+    }
+    
+    fileprivate func implSetLetterInWord(
+        id: PersistentIdentifier
+      , letter: String
+      , atIndex index: Int
+    ) throws
+    {
+      guard let wordEntity = self[id, as: CodeWordEntity.self]
+      else
+      {
+          return
+      }
+      
+      let letterDigits = StringUtils.stringToLetterDigits(wordEntity.wordText)
+      
+      guard (0..<letterDigits.count).contains(index)
+      else
+      {
+          // TODO: maybe more error handling here
+          return
+      }
+
+      wordEntity.wordText =
+          StringUtils.relpaceSingleCharacter(
+                in  : wordEntity.wordText
+              , at  : index
+              , with: letter
+          )
+      try modelContext.save()
+    }
+}
