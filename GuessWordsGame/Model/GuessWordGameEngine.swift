@@ -25,6 +25,8 @@ public class GuessWordGameEngine
 
     public var attemptHistory: Array<CodeWord>
     {
+        // TODO: use @Query instead of in-memory sorting
+        //
         gameOnDisk.attemptHistory
             .sorted { $0.timestampLastEdited > $1.timestampLastEdited }
             .map    { CodeWord(wordOnDisk: $0) }
@@ -135,6 +137,8 @@ public class GuessWordGameEngine
     
     public func setMasterWord(_ rawWord: String)
     {
+        // TODO: CodeWodEditActor.setMasterWordForGame()
+        
         gameOnDisk.masterCodeWord.wordText = rawWord
         gameOnDisk.currentGuessWord.wordText =
             StringUtils.buildGuessWordFor(masterWord: rawWord)
@@ -178,9 +182,12 @@ public class GuessWordGameEngine
     
     public func submitCurrentGuess()
     {
+        // TODO: CodeWordEditActor.submitCurrentGuessForGame()
+        //
+        
         self.timestampLastPlayedAt = .now
         
-        let matchedLetterHints = GuessWordGameEngine.compareWords(
+        let matchedLetterHints = GameUtils.compareWords(
               guess : self.currentGuess
             , master: self.masterCodeWord
         )
@@ -203,39 +210,6 @@ public class GuessWordGameEngine
         {
             self.masterCodeWord.revealMasterCodeWord()
         }
-    }
-    
-    private static func compareWords(
-          guess : CodeWord
-        , master: CodeWord
-    ) -> Array<Match>
-    {
-        let matchedLetterHints = guess.letterDigits.indices.map
-        {
-            letterIndex in
-            
-            // assuming already upper-cased for both
-            let masterLetter = master.letterDigits[letterIndex]
-            let guessLetter  = guess .letterDigits[letterIndex]
-            
-            let isExactMatch = masterLetter == guessLetter
-            let isGuessLetterExists = master.letterDigits.contains(guessLetter)
-            
-            if (isExactMatch)
-            {
-                return Match.exact
-            }
-            else if (isGuessLetterExists)
-            {
-                return Match.inexact
-            }
-            else
-            {
-                return Match.nomatch
-            }
-        } // map
-        
-        return matchedLetterHints
     }
 } // struct
 
