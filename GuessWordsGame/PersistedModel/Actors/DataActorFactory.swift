@@ -9,6 +9,9 @@ import Foundation
 import SwiftData
 import SwiftUI
 
+public typealias fBuildDataActorBackground = @Sendable () async -> CodeWordEditActor?
+public typealias fBuildDataActorMain = @Sendable @MainActor () async -> CodeWordEditActor?
+
 
 public final class DataActorFactory: Sendable
 {
@@ -64,15 +67,17 @@ public final class DataActorFactory: Sendable
     }()
     
     
-    public func getDataActorBuilder(preview: Bool = false) ->
-        @Sendable () async -> CodeWordEditActor
+    public func getDataActorBuilder(
+        preview: Bool = false
+    ) -> fBuildDataActorBackground
     {
         let container = preview ? previewContainer : sharedModelContainer
         return { CodeWordEditActor(modelContainer: container) }
     }
 
-    public func getDataActorBuilderWithMainContext(preview: Bool = false) ->
-        @Sendable @MainActor () async -> CodeWordEditActor
+    public func getDataActorBuilderWithMainContext(
+        preview: Bool = false
+    ) -> fBuildDataActorMain
     {
       let container = preview ? previewContainer : sharedModelContainer
       return { CodeWordEditActor(modelContainer: container, mainActor: true) }
@@ -84,12 +89,12 @@ public final class DataActorFactory: Sendable
 
 public struct DataActorBuilderKey: EnvironmentKey
 {
-    public static let defaultValue: @Sendable () async -> CodeWordEditActor? = { nil }
+    public static let defaultValue: fBuildDataActorBackground = { nil }
 }
 
 extension EnvironmentValues
 {
-    public var buildDataActorBackground: @Sendable () async -> CodeWordEditActor?
+    public var buildDataActorBackground: fBuildDataActorBackground
     {
         get { self[DataActorBuilderKey.self] }
         set { self[DataActorBuilderKey.self] = newValue }
@@ -98,12 +103,12 @@ extension EnvironmentValues
 
 public struct MainActorDataHandlerKey: EnvironmentKey
 {
-    public static let defaultValue: @Sendable @MainActor () async -> CodeWordEditActor? = { nil }
+    public static let defaultValue: fBuildDataActorMain = { nil }
 }
 
 extension EnvironmentValues
 {
-    public var buildDataActorMain: @Sendable @MainActor () async -> CodeWordEditActor?
+    public var buildDataActorMain: fBuildDataActorMain
     {
         get { self[MainActorDataHandlerKey.self] }
         set { self[MainActorDataHandlerKey.self] = newValue }
