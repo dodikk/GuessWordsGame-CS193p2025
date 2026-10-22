@@ -108,6 +108,8 @@ public class CodeWord
     // MARK: - mutating
     public func setLetter(_ letter: String, atIndex index: Int)
     {
+        // TODO: CodeWordEditActor.setLetteerInWord()
+        
         guard (0..<letterDigits.count).contains(index)
         else
         {
@@ -125,6 +127,8 @@ public class CodeWord
     
     public func removeLetter(atIndex index: Int)
     {
+        // TODO: CodeWordEditActor.removeLetterInWord
+        
         guard (0..<letterDigits.count).contains(index)
         else
         {
@@ -142,6 +146,8 @@ public class CodeWord
     
     public func revealMasterCodeWord()
     {
+        // TODO: CodeWordEditActor.revealMasterCodeWord()
+        
         switch self.kind
         {
         case .master:

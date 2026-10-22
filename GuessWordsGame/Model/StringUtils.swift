@@ -14,11 +14,13 @@ public struct StringUtils
         // IDLE: only static methods allowed
     }
     
+    nonisolated
     public static func buildGuessWordFor(masterWord: String) -> String
     {
         String(repeating: " ", count: masterWord.count)
     }
     
+    nonisolated
     public static func stringToLetterDigits(
         _ text: String
     ) -> Array<String?>
@@ -37,6 +39,7 @@ public struct StringUtils
         return result
     }
     
+    nonisolated
     public static func buildWordFromArray(
         _ letterDigits: Array<String?>
     ) -> String
@@ -58,6 +61,7 @@ public struct StringUtils
         return result
     }
     
+    nonisolated
     public static func relpaceSingleCharacter(
           in   text  : String
         , at   index : Int

@@ -17,12 +17,20 @@ extension CodeWord
         case attempt(matches: [Match])
         case unknown
         
+        nonisolated
         private static let _keyMaster  = "master"
+        
+        nonisolated
         private static let _keyGuess   = "guess"
+        
+        nonisolated
         private static let _keyAttempt = "attempt"
+        
+        nonisolated
         private static let _keyUnknown = "unknown"
         
         // MARK: - CustomStringConvertible
+        nonisolated
         public init(_ rawData: String)
         {
             let normalizedData = rawData.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
@@ -77,6 +85,7 @@ extension CodeWord
             return
         }
         
+        nonisolated
         public var description: String
         {
             switch self
