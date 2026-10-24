@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftData
 
 
 //
@@ -31,8 +32,6 @@ public class GuessWordGameEngine
 
     public var attemptHistory: Array<CodeWord>
     {
-        // TODO: use @Query instead of in-memory sorting
-        //
         gameOnDisk.attemptHistory
             .sorted { $0.timestampLastEdited > $1.timestampLastEdited }
             .map
@@ -158,22 +157,18 @@ public class GuessWordGameEngine
         return result
     }
     
-    public func setMasterWord(_ rawWord: String)
+    public func setMasterWord(_ rawWord: String) async throws
     {
-        // TODO: CodeWodEditActor.setMasterWordForGame()
-        
-        gameOnDisk.masterCodeWord.wordText = rawWord
-        gameOnDisk.currentGuessWord.wordText =
-            StringUtils.buildGuessWordFor(masterWord: rawWord)
-        gameOnDisk.isGameOver = false
-        gameOnDisk.attemptHistory = []
-        gameOnDisk.timestampLastPlayedAt = Date.now
+        try await self.dataActorBackground.setMasterWordForGame(
+              id  : self.gameOnDisk.persistentModelID
+            , word: rawWord
+        )
     }
     
-    public func restartGame()
+    public func restartGame() async throws
     {
         let txtMasterWord = NewGameBuilder.generateTextOfRandomLength(from: Words.shared)
-        self.setMasterWord(txtMasterWord)
+        try await self.setMasterWord(txtMasterWord)
     }
     
     public func enterLetter(
@@ -209,36 +204,9 @@ public class GuessWordGameEngine
         try await self.currentGuess.removeLetter(atIndex: selection)
     }
     
-    public func submitCurrentGuess()
+    public func submitCurrentGuess() async throws
     {
-        // TODO: CodeWordEditActor.submitCurrentGuessForGame()
-        //
-        
-        self.timestampLastPlayedAt = .now
-        
-        let matchedLetterHints = GameUtils.compareWords(
-              guess : self.currentGuess
-            , master: self.masterCodeWord
-        )
-        
-        let matchAsGuess = CodeWordEntity(
-            rawCodeKind: CodeWord.Kind.attempt(matches: matchedLetterHints).description
-          , wordText: self.currentGuess.rawWord
-          , timestampLastEdited: .now
-        )
-        gameOnDisk.attemptHistory.append(matchAsGuess)
-        
-        
-        gameOnDisk.currentGuessWord.wordText =
-            StringUtils.buildGuessWordFor(masterWord: masterCodeWord.rawWord)
-        
-        
-        let isGameOver = self.wordLength == (matchedLetterHints.count { $0 == .exact })
-        self.isGameOver = isGameOver
-        if (isGameOver)
-        {
-            self.masterCodeWord.revealMasterCodeWord()
-        }
+        try await self.dataActorBackground.submitCurrentGuessForGame(id: self.gameOnDisk.persistentModelID)
     }
 } // struct
 

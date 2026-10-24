@@ -75,23 +75,6 @@ public class CodeWord
         {
             wordOnDisk.wordText = newValue
         }
-        
-//        let result =
-//            letterDigits
-//                .flatMap
-//                {
-//                    guard let validLetter = $0
-//                    else
-//                    {
-//                        return [] as Array<String>
-//                    }
-//                    
-//                    return [validLetter]
-//                }
-//                .joined(separator: "")
-//                .uppercased()
-//        
-//        return result
     }
     
     public var hasAllDigits: Bool
@@ -128,11 +111,12 @@ public class CodeWord
           _       letter: String
         , atIndex index : Int
     )
-    async throws
+    async
+    throws
     {
         try await dataActorBackground.setLetterInWord(
-              id: self.wordOnDisk.persistentModelID
-            , letter: letter
+              id     : self.wordOnDisk.persistentModelID
+            , letter : letter
             , atIndex: index
         )
     }
@@ -156,21 +140,13 @@ public class CodeWord
         )
     }
     
-    public func revealMasterCodeWord()
+    public func revealMasterCodeWord() async throws
     {
-        // TODO: CodeWordEditActor.revealMasterCodeWord()
-        
-        switch self.kind
-        {
-        case .master:
-            self.kind = .master(isHidden: false)
-            
-        default:
-            return
-        }
+        try await self.dataActorBackground.revealMasterCodeWord(
+            id: self.wordOnDisk.persistentModelID
+        )
     }
-    
-}
+} // class CodeWord
 
 
 extension CodeWord: Identifiable, Hashable
@@ -195,4 +171,4 @@ extension CodeWord: Identifiable, Hashable
         hasher.combine("class CodeWord wrapper of CodeWordEntity")
         hasher.combine(self.wordOnDisk.id)
     }
-}
+} // extension

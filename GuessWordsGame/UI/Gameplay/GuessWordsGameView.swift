@@ -249,9 +249,24 @@ public struct GuessWordsGameView: View
         }
         completion:
         {
+            
+            defer
+            {
+                Task
+                {
+                    do
+                    {
+                        try await game.restartGame()
+                    }
+                    catch
+                    {
+                        print("[error] [SwiftUI] game.restartGame() \(error)")
+                    }
+                }
+            }
+            
             withAnimation(.restart)
             {
-                game.restartGame()
                 _isRestarting = false
             }
         }
@@ -259,18 +274,22 @@ public struct GuessWordsGameView: View
     
     private func onSubmitButtonTapped() -> Void
     {
-        withAnimation
+        // withAnimation
+        
+        Task
         {
-            game.submitCurrentGuess()
-            selection = 0
-            
-            if modelContext.hasChanges
+            do
             {
-                // Task.detached
-                try? modelContext.save()
+                try await game.submitCurrentGuess()
+                selection = 0
             }
-        } // withAnimation
+            catch
+            {
+                print("[error] [SwiftData] game.submitCurrentGuess() \(error)")
+            }
+         } // Task
     } // onSubmitButtonTapped()
+    
 } // struct GuessWordsGameView
 
 #Preview(traits: .swiftData)

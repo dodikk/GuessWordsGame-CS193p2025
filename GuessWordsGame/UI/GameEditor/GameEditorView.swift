@@ -99,11 +99,30 @@ public struct GameEditorView: View
             return
         }
         
-        // TODO: replace with actor call
-        game.setMasterWord(rawMasterWord)
+        Task
+        {
+            defer
+            {
+                await MainActor.run
+                {
+                    onChoose()
+                    dismiss()
+                }
+            }
+            
+            
+            do
+            {
+                try await game.setMasterWord(rawMasterWord)
+            }
+            catch
+            {
+                print("[error] [SwiftData] game.setMasterWord() \(error)")
+            }
+        }
         
-        onChoose()
-        dismiss()
+        
+        
     }
     
     
