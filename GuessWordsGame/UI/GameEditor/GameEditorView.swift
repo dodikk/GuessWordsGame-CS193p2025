@@ -109,21 +109,22 @@ public struct GameEditorView: View
     
 } // struct GameEditorView
 
-//#Preview(traits: .swiftData)
-//{
-//    @Previewable
-//    var game = NewGameBuilder.newGameFor(masterWord: "HELLO")
-//        
-//    GameEditorView(game: game)
-//    {
-//        print("[preview] game submitted")
-//    }
-//    .environment(
-//       \.buildDataActorBackground
-//     , DataActorFactory.shared.getDataActorBuilder()
-//    )
-//    .environment(
-//        \.buildDataActorMain
-//     , DataActorFactory.shared.getDataActorBuilderWithMainContext()
-//    )
-//}
+#Preview(traits: .swiftData)
+{
+    @Previewable @State var game: GuessWordGameEngine?
+
+    Group
+    {
+        if let game
+        {
+            GameEditorView(game: game)
+            {
+                print("[preview] game submitted")
+            }
+        }
+    }
+    .task
+    {
+        game = await NewGameBuilder.newGameFor(masterWord: "HELLO")
+    }
+}

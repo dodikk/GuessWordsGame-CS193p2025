@@ -252,22 +252,22 @@ public struct GuessWordsGameView: View
     } // onSubmitButtonTapped()
 } // struct GuessWordsGameView
 
-//#Preview(traits: .swiftData)
-//{
-//    @Previewable @State var game: GuessWordGameEngine?
-//    
-//    Group
-//    {
-//        NavigationStack
-//        {
-//            if let game
-//            {
-//                GuessWordsGameView(game: game)
-//            }
-//        }
-//    }
-//    .task
-//    {
-//        game = await NewGameBuilder.gameForRandomLength(from: Words.shared)
-//    }
-//}
+#Preview(traits: .swiftData)
+{
+    @Previewable @State var game: GuessWordGameEngine?
+    
+    Group
+    {
+        NavigationStack
+        {
+            if let game
+            {
+                GuessWordsGameView(game: game)
+            }
+        }
+    }
+    .task
+    {
+        game = await NewGameBuilder.gameForRandomLength(from: Words.shared)
+    }
+}

@@ -85,18 +85,18 @@ public struct GameKeyboardView: View
     
 } // View
 
-//#Preview(traits: .swiftData)
-//{
-//    GameKeyboardView(
-//        letterTapped:
-//        {
-//            singleLetter in
-//            print("[preview] [GameKeyboardView] Key presed: \(singleLetter)")
-//        }
-//        , backspaceTapped:
-//        {
-//            print("[preview] [GameKeyboardView] backspace")
-//        }
-//        
-//    ).padding()
-//}
+#Preview(traits: .swiftData)
+{
+    GameKeyboardView(
+        letterTapped:
+        {
+            singleLetter in
+            print("[preview] [GameKeyboardView] Key presed: \(singleLetter)")
+        }
+        , backspaceTapped:
+        {
+            print("[preview] [GameKeyboardView] backspace")
+        }
+        
+    ).padding()
+}

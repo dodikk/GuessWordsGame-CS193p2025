@@ -51,7 +51,19 @@ extension GameSummaryView: Hashable
     }
 }
 
-//#Preview
-//{
-//    GameSummaryView()
-//}
+#Preview
+{
+    @Previewable @State var game: GuessWordGameEngine?
+    
+    Group
+    {
+        if let game
+        {
+            GameSummaryView(game: game)
+        }
+    }
+    .task
+    {
+        game = await NewGameBuilder.newGameFor(masterWord: "HELLO")
+    }
+}

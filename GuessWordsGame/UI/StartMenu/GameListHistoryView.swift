@@ -344,18 +344,17 @@ public struct GameListHistoryView: View
     }
 } // struct GameListHistoryView
 
-//#Preview(traits: .swiftData)
-//{
-//    @Previewable
-//    @State
-//    var selection: GuessWordGameEngine? = nil
-//    
-//    NavigationStack
-//    {
-//        GameListHistoryView(
-//              searchTermsText: ""
-//            , filter         : .all
-//            , selection      : $selection
-//        )
-//    }
-//}
+#Preview(traits: .swiftData)
+{
+    @Previewable @State
+    var selection: GuessWordGameEngine? = nil
+    
+    NavigationStack
+    {
+        GameListHistoryView(
+              searchTermsText: ""
+            , filter         : .all
+            , selection      : $selection
+        )
+    }
+}

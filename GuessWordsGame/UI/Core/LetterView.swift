@@ -113,74 +113,74 @@ where TIndicatorView: View
     }
 }
 
-//#Preview(traits: .swiftData)
-//{
-//    let indicatorShape = Circle()
-//        .frame(
-//              width: 15
-//            , height: 15
-//        )
-//        .padding(.bottom, 5)
-//    
-//    let oldIndicatorShape = Circle()
-//        .frame(
-//              minWidth: 10
-//            , idealWidth: 20
-//            , maxWidth: 40
-//            , minHeight: 10
-//            , idealHeight: 20
-//            , maxHeight: 40
-//          )
-//        .padding(.bottom, 5)
-//    
-//    LetterView(symbol: "A")
-//    {
-//        indicatorShape.foregroundColor(.green)
-//    }
-//    .background(in: Rectangle())
-//    .padding()
-//    
-//    LetterView(symbol: "Q")
-//    {
-//        indicatorShape.foregroundColor(.clear)
-//    }
-//    .background(in: Rectangle())
-//    .backgroundStyle(.pink)
-//    .padding()
-//    
-//    LetterView(symbol: "C")
-//    {
-//        EmptyView()
-//    }
-//    .background(in: Rectangle())
-//    .padding()
-//
-//    LetterView(symbol: nil)
-//    {
-//        oldIndicatorShape.foregroundColor(.green)
-//    }
-//    .padding()
-//    
-//    LetterView(symbol: "T")
-//    {
-//        oldIndicatorShape.foregroundColor(.yellow)
-//    }
-//    .background(in: Rectangle())
-//    .backgroundStyle(.pink)
-//    .padding()
-//    
-//    LetterView(symbol: "X")
-//    {
-//        oldIndicatorShape.foregroundColor(.red)
-//    }
-//    .background(in: Rectangle())
-//    .padding()
-//    
-//    LetterView(symbol: "XYZ")
-//    {
-//        indicatorShape.foregroundColor(.red)
-//    }
-//    .background(in: Rectangle())
-//    .backgroundStyle(.cyan)
-//    .padding()
-//}
+#Preview(traits: .swiftData)
+{
+    let indicatorShape = Circle()
+        .frame(
+              width: 15
+            , height: 15
+        )
+        .padding(.bottom, 5)
+    
+    let oldIndicatorShape = Circle()
+        .frame(
+              minWidth: 10
+            , idealWidth: 20
+            , maxWidth: 40
+            , minHeight: 10
+            , idealHeight: 20
+            , maxHeight: 40
+          )
+        .padding(.bottom, 5)
+    
+    LetterView(symbol: "A")
+    {
+        indicatorShape.foregroundColor(.green)
+    }
+    .background(in: Rectangle())
+    .padding()
+    
+    LetterView(symbol: "Q")
+    {
+        indicatorShape.foregroundColor(.clear)
+    }
+    .background(in: Rectangle())
+    .backgroundStyle(.pink)
+    .padding()
+    
+    LetterView(symbol: "C")
+    {
+        EmptyView()
+    }
+    .background(in: Rectangle())
+    .padding()
+
+    LetterView(symbol: nil)
+    {
+        oldIndicatorShape.foregroundColor(.green)
+    }
+    .padding()
+    
+    LetterView(symbol: "T")
+    {
+        oldIndicatorShape.foregroundColor(.yellow)
+    }
+    .background(in: Rectangle())
+    .backgroundStyle(.pink)
+    .padding()
+    
+    LetterView(symbol: "X")
+    {
+        oldIndicatorShape.foregroundColor(.red)
+    }
+    .background(in: Rectangle())
+    .padding()
+    
+    LetterView(symbol: "XYZ")
+    {
+        indicatorShape.foregroundColor(.red)
+    }
+    .background(in: Rectangle())
+    .backgroundStyle(.cyan)
+    .padding()
+}
