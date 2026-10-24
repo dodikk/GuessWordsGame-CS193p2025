@@ -159,7 +159,7 @@ public class GuessWordGameEngine
     
     public func setMasterWord(_ rawWord: String) async throws
     {
-        try await self.dataActorBackground.setMasterWordForGame(
+        try await self.dataActorMain.setMasterWordForGame(
               id  : self.gameOnDisk.id
             , word: rawWord
         )

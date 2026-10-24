@@ -46,12 +46,21 @@ extension CodeWordEditActor
         , word rawWord: String
     ) throws
     {
-        guard let gameOnDisk = self[id, as: GameEntity.self]
+        guard let gameOnDisk =
+            // self[id, as: GameEntity.self]
+            modelContext.model(for: id) as? GameEntity
         else
         {
             return
         }
         
+        // TODO: despite guardLet the managed object is invalid and crahses
+        // maybe use a macro from the package below:
+        // https://github.com/fatbobman/ModelActorX
+        //
+        // or try SwiftUI redux instead
+        // https://github.com/pointfreeco/swift-composable-architecture
+        //
         gameOnDisk.masterCodeWord.wordText = rawWord
         gameOnDisk.currentGuessWord.wordText =
             StringUtils.buildGuessWordFor(masterWord: rawWord)
@@ -64,7 +73,9 @@ extension CodeWordEditActor
         id: PersistentIdentifier
     ) throws
     {
-        guard let gameOnDisk = self[id, as: GameEntity.self]
+        guard let gameOnDisk =
+            // self[id, as: GameEntity.self]
+            modelContext.model(for: id) as? GameEntity
         else
         {
             return
@@ -123,7 +134,9 @@ extension CodeWordEditActor
         , shouldSave: Bool
     ) throws
     {
-        guard let wordEntity = self[id, as: CodeWordEntity.self]
+        guard let wordEntity =
+            // self[id, as: CodeWordEntity.self]
+            modelContext.model(for: id) as? CodeWordEntity
         else
         {
             return
@@ -176,7 +189,9 @@ extension CodeWordEditActor
       , atIndex index: Int
     ) throws
     {
-      guard let wordEntity = self[id, as: CodeWordEntity.self]
+      guard let wordEntity =
+          // self[id, as: CodeWordEntity.self]
+          modelContext.model(for: id) as? CodeWordEntity
       else
       {
           return

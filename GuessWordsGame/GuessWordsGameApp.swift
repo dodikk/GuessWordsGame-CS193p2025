@@ -28,6 +28,6 @@ struct GuessWordsGameApp: App
         {
             GameChooserView()
         }
-        .modelContainer(for: GameEntity.self)
+        .modelContainer(for: [GameEntity.self, CodeWordEntity.self])
     }
 }
