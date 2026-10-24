@@ -115,7 +115,7 @@ public class CodeWord
     throws
     {
         try await dataActorBackground.setLetterInWord(
-              id     : self.wordOnDisk.persistentModelID
+              id     : self.wordOnDisk.id
             , letter : letter
             , atIndex: index
         )
@@ -135,16 +135,14 @@ public class CodeWord
         }
     
         try await self.dataActorBackground.removeLetterInWord(
-              id: self.wordOnDisk.persistentModelID
+              id: self.wordOnDisk.id
             , atIndex: index
         )
     }
     
     public func revealMasterCodeWord() async throws
     {
-        try await self.dataActorBackground.revealMasterCodeWord(
-            id: self.wordOnDisk.persistentModelID
-        )
+        try await self.dataActorBackground.revealMasterCodeWord(id: wordOnDisk.id)
     }
 } // class CodeWord
 

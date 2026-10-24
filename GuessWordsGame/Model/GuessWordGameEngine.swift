@@ -160,7 +160,7 @@ public class GuessWordGameEngine
     public func setMasterWord(_ rawWord: String) async throws
     {
         try await self.dataActorBackground.setMasterWordForGame(
-              id  : self.gameOnDisk.persistentModelID
+              id  : self.gameOnDisk.id
             , word: rawWord
         )
     }
@@ -206,7 +206,7 @@ public class GuessWordGameEngine
     
     public func submitCurrentGuess() async throws
     {
-        try await self.dataActorBackground.submitCurrentGuessForGame(id: self.gameOnDisk.persistentModelID)
+        try await self.dataActorBackground.submitCurrentGuessForGame(id: gameOnDisk.id)
     }
 } // struct
 

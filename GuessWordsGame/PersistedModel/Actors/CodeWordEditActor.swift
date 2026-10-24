@@ -33,7 +33,7 @@ public actor CodeWordEditActor
         //
         //
         let modelContext = modelContainer.mainContext
-        self.modelExecutor = DefaultSerialModelExecutor(modelContext: modelContext)
+        self.modelExecutor  = DefaultSerialModelExecutor(modelContext: modelContext)
         self.modelContainer = modelContainer
     }
 }
@@ -72,18 +72,15 @@ extension CodeWordEditActor
         
         gameOnDisk.timestampLastPlayedAt = .now
         
-        let matchedLetterHints =
-        
-        
-        GameUtils.compareWords(
-            guessLetterDigits : StringUtils.stringToLetterDigits(gameOnDisk.currentGuessWord.wordText)
+        let matchedLetterHints = GameUtils.compareWords(
+              guessLetterDigits : StringUtils.stringToLetterDigits(gameOnDisk.currentGuessWord.wordText)
             , masterLetterDigits: StringUtils.stringToLetterDigits(gameOnDisk.masterCodeWord.wordText)
         )
         
         let matchAsGuess = CodeWordEntity(
-            rawCodeKind: CodeWord.Kind.attempt(matches: matchedLetterHints).description
+              rawCodeKind: CodeWord.Kind.attempt(matches: matchedLetterHints).description
             , wordText: gameOnDisk.currentGuessWord.wordText
-          , timestampLastEdited: .now
+            , timestampLastEdited: .now
         )
         gameOnDisk.attemptHistory.append(matchAsGuess)
         
@@ -99,7 +96,7 @@ extension CodeWordEditActor
         if (isGameOver)
         {
             try implRevealMasterCodeWord(
-                id: gameOnDisk.masterCodeWord.persistentModelID
+                  id: id
                 , shouldSave: false
             )
         }
@@ -116,7 +113,7 @@ extension CodeWordEditActor
     ) throws
     {
         try implRevealMasterCodeWord(
-            id: id
+              id: id
             , shouldSave: true
         )
     }
@@ -155,8 +152,8 @@ extension CodeWordEditActor
     ) throws
     {
         try implSetLetterInWord(
-              id: id
-            , letter: letter
+              id     : id
+            , letter : letter
             , atIndex: index
         )
     }
@@ -167,8 +164,8 @@ extension CodeWordEditActor
     ) throws
     {
         try implSetLetterInWord(
-              id: id
-            , letter: " "
+              id     : id
+            , letter : " "
             , atIndex: index
         )
     }
