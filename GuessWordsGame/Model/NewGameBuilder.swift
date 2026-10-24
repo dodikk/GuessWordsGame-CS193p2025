@@ -17,15 +17,16 @@ public struct NewGameBuilder
         // IDLE: static methods only
     }
     
-    public static func defaultNewGame() -> GuessWordGameEngine
+    public static func defaultNewGame() async -> GuessWordGameEngine
     {
-        let result = newGameFor(masterWord: _defaultWord)
+        let result = await newGameFor(masterWord: _defaultWord)
         return result
     }
     
+    nonisolated
     public static func newGameFor(
         masterWord masterPlainText: String
-    ) -> GuessWordGameEngine
+    ) async -> GuessWordGameEngine
     {
         let storedMasterCode = CodeWordEntity(
               rawCodeKind: CodeWord.Kind.master(isHidden: true).description
@@ -40,21 +41,30 @@ public struct NewGameBuilder
       )
         
         let storedGame = GameEntity(
-              masterCodeWord  : storedMasterCode
-            , currentGuessWord: storedEmotyGuess
-            , attemptHistory  : []
-            , isGameOver      : false
+              masterCodeWord       : storedMasterCode
+            , currentGuessWord     : storedEmotyGuess
+            , attemptHistory       : []
+            , isGameOver           : false
             , timestampLastPlayedAt: .now
         )
         
-        let result = GuessWordGameEngine(gameOnDisk: storedGame)
+        async let dataActorBackgroundCtor = DataActorFactory.shared.getDataActorBuilder()()
+        async let dataActorMainCtor = DataActorFactory.shared.getDataActorBuilderWithMainContext()()
+        
+        let (tmpDataActorBackground, tmpDataActorMain) = await (dataActorBackgroundCtor, dataActorMainCtor)
+        
+        let result = await GuessWordGameEngine(
+              gameOnDisk         : storedGame
+            , dataActorBackground: tmpDataActorBackground!
+            , dataActorMain      : tmpDataActorMain!
+        )
         return result
     }
     
     public static func gameForRandomWord(
           from     words : Words
         , ofLength length: Int
-    ) -> GuessWordGameEngine
+    ) async -> GuessWordGameEngine
     {
         let maybeRandomWord = words.random(length: length)
         
@@ -62,17 +72,22 @@ public struct NewGameBuilder
         else
         {
             // not loaded yet, ignoring length
-            return defaultNewGame()
+            return await defaultNewGame()
         }
         
-        let result = newGameFor(masterWord: randomWord)
+        let result = await newGameFor(masterWord: randomWord)
         return result
     }
     
-    public static func gameForRandomLength(from words : Words) -> GuessWordGameEngine
+    public static func gameForRandomLength(
+        from words : Words
+    ) async -> GuessWordGameEngine
     {
         let wantedWordLength = Int.random(in: GameSizeRanges.itemsCountRange)
-        let result = gameForRandomWord(from: words, ofLength: wantedWordLength)
+        let result = await gameForRandomWord(
+              from    : words
+            , ofLength: wantedWordLength
+        )
         
         // cheat
         print("[cheat] master code word: \(result.masterCodeWord.rawWord)")

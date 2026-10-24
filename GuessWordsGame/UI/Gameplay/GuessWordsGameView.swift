@@ -15,7 +15,7 @@ public struct GuessWordsGameView: View
 //    @Environment(\.words) var words
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) var modelContext
-    
+        
     // MARK: Data In
     public private(set) var game: GuessWordGameEngine
     
@@ -252,13 +252,22 @@ public struct GuessWordsGameView: View
     } // onSubmitButtonTapped()
 } // struct GuessWordsGameView
 
-#Preview(traits: .swiftData)
-{
-    @Previewable @State var game =
-        NewGameBuilder.gameForRandomLength(from: Words.shared)
-    
-    NavigationStack
-    {
-        GuessWordsGameView(game: game)
-    }
-}
+//#Preview(traits: .swiftData)
+//{
+//    @Previewable @State var game: GuessWordGameEngine?
+//    
+//    Group
+//    {
+//        NavigationStack
+//        {
+//            if let game
+//            {
+//                GuessWordsGameView(game: game)
+//            }
+//        }
+//    }
+//    .task
+//    {
+//        game = await NewGameBuilder.gameForRandomLength(from: Words.shared)
+//    }
+//}

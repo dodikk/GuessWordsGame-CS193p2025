@@ -79,7 +79,7 @@ struct GameChooserView: View
     
 } // struct GameChooserView
 
-#Preview(traits: .swiftData)
-{
-    GameChooserView()
-}
+//#Preview(traits: .swiftData)
+//{
+//    GameChooserView()
+//}

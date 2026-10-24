@@ -11,7 +11,7 @@ import SwiftData
 public struct GameListHistoryView: View
 {
     @Environment(\.modelContext) var modelContext
-    
+        
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass  ) private var verticalSizeClass
     
@@ -19,10 +19,33 @@ public struct GameListHistoryView: View
     @Binding
     public private(set) var selection: GuessWordGameEngine?
     
+    @State
+    private var dataActorBackground: CodeWordEditActor?
+    
+    @State
+    private var dataActorMain: CodeWordEditActor?
+    
     // MARK: - Data owned by me
     private var games: Array<GuessWordGameEngine>
     {
-        rawGames.map { GuessWordGameEngine(gameOnDisk: $0) }
+        guard let dataActorBackground
+            , let dataActorMain
+        else
+        {
+            return []
+        }
+        
+        let result = rawGames.map
+        {
+            
+            GuessWordGameEngine(
+                  gameOnDisk         : $0
+                , dataActorBackground: dataActorBackground
+                , dataActorMain      : dataActorMain
+            )
+        }
+        
+        return result
     }
     
     @State
@@ -31,6 +54,8 @@ public struct GameListHistoryView: View
     
     private var sortedGames: Array<GuessWordGameEngine>
     {
+        // TODO: replace with SwiftData sortDescriptor
+        
         return games.sorted
         {
             $0.timestampLastPlayedAt > $1.timestampLastPlayedAt
@@ -102,91 +127,100 @@ public struct GameListHistoryView: View
     // MARK: - Body
     public var body: some View
     {
-        List(selection: $selection)
+        Group
         {
-            ForEach(sortedGames)
+            List(selection: $selection)
             {
-                singleGame in
-                summaryViewForGame(singleGame)
-            } // ForEach
-            .onDelete(perform: removeItemAtSortedIndex)
-        } // List
-//            .navigationDestination(for: GuessWordGameEngine.self)
-//            {
-//                // Note: no longer needed as long as
-//                //       self.selection and NavigationSplitView.detali
-//                //       are used instead
-//                GuessWordsGameView(game: $0)
-//            }
-        .listStyle(.plain)
-        .onChange(of: games)
-        {
-            if let selection
-            , !games.contains(where: { $0.gameOnDisk == selection.gameOnDisk })
-            {
-                self.selection = sortedGames.first
-            }
-        }
-        .onAppear
-        {
-            if (horizontalSizeClass != .compact)
-            {
-                //
-                // causes unwanted side-effects on iphone
-                // need this logic on ipad
-                // therefore if
-                //
-                newGame   = nil
-                selection = self.sortedGames.first
-            }
-        }
-        .onDisappear
-        {
-            // IDLE: flags cleanup here causes nav back
-        }
-        .overlay
-        {
-            if games.isEmpty
-            {
-                noDataPlaceholderView
-            }
-        } // List.overlay
-        //
-        // TODO: uncomment and figure out copy semantics of swift-data
-        //
-        .toolbar
-        {
-            ToolbarItem(placement: .principal)
-            {
-                // Explicit view for flexible customization
-                // =====
-                // .navigationTitle("My Games")
-                // .navigationBarTitleDisplayMode(.inline)
-                // =====
-                //
-                Text("My Games").font(.title)
-            }
-            .visibilityPriority(.high)
-            
-            
-            ToolbarItem(placement: .primaryAction)
-            {
-                Button(
-                      action: didTapNewGameButton
-                    , label:
-                    {
-                        Image(systemName: "plus.app").font(.title)
-                    }
-                )
-                .frame(minWidth: 40, minHeight: 40)
-                .sheet(isPresented: showGameEditor)
+                ForEach(sortedGames)
                 {
-                    gameEditor
+                    singleGame in
+                    summaryViewForGame(singleGame)
+                } // ForEach
+                .onDelete(perform: removeItemAtSortedIndex)
+            } // List
+            //            .navigationDestination(for: GuessWordGameEngine.self)
+            //            {
+            //                // Note: no longer needed as long as
+            //                //       self.selection and NavigationSplitView.detali
+            //                //       are used instead
+            //                GuessWordsGameView(game: $0)
+            //            }
+            .listStyle(.plain)
+            .onChange(of: games)
+            {
+                if let selection
+                    , !games.contains(where: { $0.gameOnDisk == selection.gameOnDisk })
+                {
+                    self.selection = sortedGames.first
                 }
             }
-            .visibilityPriority(.high)
-            
-        } // List.toolbar
+            .onAppear
+            {
+                if (horizontalSizeClass != .compact)
+                {
+                    //
+                    // causes unwanted side-effects on iphone
+                    // need this logic on ipad
+                    // therefore if
+                    //
+                    newGame   = nil
+                    selection = self.sortedGames.first
+                }
+            }
+            .onDisappear
+            {
+                // IDLE: flags cleanup here causes nav back
+            }
+            .overlay
+            {
+                if games.isEmpty
+                {
+                    noDataPlaceholderView
+                }
+            } // List.overlay
+            //
+            // TODO: uncomment and figure out copy semantics of swift-data
+            //
+            .toolbar
+            {
+                ToolbarItem(placement: .principal)
+                {
+                    // Explicit view for flexible customization
+                    // =====
+                    // .navigationTitle("My Games")
+                    // .navigationBarTitleDisplayMode(.inline)
+                    // =====
+                    //
+                    Text("My Games").font(.title)
+                }
+                .visibilityPriority(.high)
+                
+                
+                ToolbarItem(placement: .primaryAction)
+                {
+                    Button(
+                        action: didTapNewGameButton
+                        , label:
+                            {
+                                Image(systemName: "plus.app").font(.title)
+                            }
+                    )
+                    .frame(minWidth: 40, minHeight: 40)
+                    .sheet(isPresented: showGameEditor)
+                    {
+                        gameEditor
+                    }
+                }
+                .visibilityPriority(.high)
+                
+            } // List.toolbar
+        } // Group
+        .task
+        {
+            self.dataActorBackground = await DataActorFactory.shared.getDataActorBuilder()()
+            self.dataActorMain = await DataActorFactory.shared.getDataActorBuilderWithMainContext()()
+        }
+        
     } // var body
     
     
@@ -256,21 +290,28 @@ public struct GameListHistoryView: View
                       masterCodeWord: storedMasterCodeCopy
                     , currentGuessWord: storedGuessStubCopy
                 )
-            let newGameDeepCopy = GuessWordGameEngine(gameOnDisk: storedNewGameDeepCopy)
             
-            
-            
-            GameEditorView(game: newGameDeepCopy)
+            if let dataActorBackground, let dataActorMain
             {
-                if rawGames.contains(newGame.gameOnDisk)
-                {
-                    modelContext.delete(newGame.gameOnDisk)
-                }
                 
-                modelContext.insert(newGameDeepCopy.gameOnDisk)
-            }
-        }
-    } // var gameEditor
+                let newGameDeepCopy = GuessWordGameEngine(
+                    gameOnDisk: storedNewGameDeepCopy
+                    , dataActorBackground: dataActorBackground
+                    , dataActorMain: dataActorMain
+                )
+
+                GameEditorView(game: newGameDeepCopy)
+                {
+                    if rawGames.contains(newGame.gameOnDisk)
+                    {
+                        modelContext.delete(newGame.gameOnDisk)
+                    }
+                    
+                    modelContext.insert(newGameDeepCopy.gameOnDisk)
+                }
+            } // if let actor
+        } // if let newGame
+    } // @ViewBuilder var gameEditor
     
     
     private func removeGame(_ singleGame: GuessWordGameEngine)
@@ -289,27 +330,32 @@ public struct GameListHistoryView: View
     
     private func didTapNewGameButton() -> Void
     {
-        let tmpNewGame = NewGameBuilder.gameForRandomLength(from: Words.shared)
-        
-        withAnimation
+        Task
         {
-            newGame = tmpNewGame
+            // @MainActor
+            
+            let tmpNewGame = await NewGameBuilder.gameForRandomLength(from: Words.shared)
+            
+            withAnimation
+            {
+                newGame = tmpNewGame
+            }
         }
     }
 } // struct GameListHistoryView
 
-#Preview(traits: .swiftData)
-{
-    @Previewable
-    @State
-    var selection: GuessWordGameEngine? = nil
-    
-    NavigationStack
-    {
-        GameListHistoryView(
-              searchTermsText: ""
-            , filter         : .all
-            , selection      : $selection
-        )
-    }
-}
+//#Preview(traits: .swiftData)
+//{
+//    @Previewable
+//    @State
+//    var selection: GuessWordGameEngine? = nil
+//    
+//    NavigationStack
+//    {
+//        GameListHistoryView(
+//              searchTermsText: ""
+//            , filter         : .all
+//            , selection      : $selection
+//        )
+//    }
+//}

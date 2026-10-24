@@ -11,21 +11,22 @@ import SwiftData
 @main
 struct GuessWordsGameApp: App
 {
-    let dataActorFactory = DataActorFactory.shared
+//    let dataActorFactory = DataActorFactory.shared
+//    
+//        .environment(
+//           \.buildDataActorBackground
+//         , dataActorFactory.getDataActorBuilder()
+//        )
+//        .environment(
+//            \.buildDataActorMain
+//         , dataActorFactory.getDataActorBuilderWithMainContext()
+//        )
     
     var body: some Scene
     {
         WindowGroup
         {
             GameChooserView()
-                .environment(
-                   \.buildDataActorBackground
-                 , dataActorFactory.getDataActorBuilder()
-                )
-                .environment(
-                    \.buildDataActorMain
-                 , dataActorFactory.getDataActorBuilderWithMainContext()
-                )
         }
         .modelContainer(for: GameEntity.self)
     }

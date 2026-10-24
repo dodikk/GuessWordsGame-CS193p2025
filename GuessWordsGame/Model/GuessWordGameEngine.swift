@@ -17,10 +17,16 @@ public class GuessWordGameEngine
     // MARK: - stored data
     public private(set) var gameOnDisk: GameEntity
     
+    public let dataActorBackground: CodeWordEditActor
+    public let dataActorMain      : CodeWordEditActor
     
     public var masterCodeWord: CodeWord
     {
-        CodeWord(wordOnDisk: gameOnDisk.masterCodeWord)
+        CodeWord(
+              wordOnDisk         : gameOnDisk.masterCodeWord
+            , dataActorBackground: self.dataActorBackground
+            , dataActorMain      : self.dataActorMain
+        )
     }
 
     public var attemptHistory: Array<CodeWord>
@@ -29,7 +35,14 @@ public class GuessWordGameEngine
         //
         gameOnDisk.attemptHistory
             .sorted { $0.timestampLastEdited > $1.timestampLastEdited }
-            .map    { CodeWord(wordOnDisk: $0) }
+            .map
+            {
+                CodeWord(
+                      wordOnDisk         : $0
+                    , dataActorBackground: self.dataActorBackground
+                    , dataActorMain      : self.dataActorMain
+                )
+            }
     }
     
     public private(set) var isGameOver: Bool
@@ -64,7 +77,11 @@ public class GuessWordGameEngine
     //
     public var currentGuess: CodeWord
     {
-        CodeWord(wordOnDisk: gameOnDisk.currentGuessWord)
+        CodeWord(
+              wordOnDisk         : gameOnDisk.currentGuessWord
+            , dataActorBackground: self.dataActorBackground
+            , dataActorMain      : self.dataActorMain
+        )
     }
     
     
@@ -107,9 +124,15 @@ public class GuessWordGameEngine
         self.gameOnDisk.attemptHistory.count
     }
     
-    public init(gameOnDisk: GameEntity)
+    public init(
+          gameOnDisk         : GameEntity
+        , dataActorBackground: CodeWordEditActor
+        , dataActorMain      : CodeWordEditActor
+    )
     {
-        self.gameOnDisk = gameOnDisk
+        self.gameOnDisk          = gameOnDisk
+        self.dataActorBackground = dataActorBackground
+        self.dataActorMain       = dataActorMain
     }
 
     public var wordLength: Int

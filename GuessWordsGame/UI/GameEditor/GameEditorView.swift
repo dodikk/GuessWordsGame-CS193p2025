@@ -10,7 +10,7 @@ import SwiftUI
 public struct GameEditorView: View
 {
     @Environment(\.dismiss) var dismiss
-    
+        
     @Bindable
     public private(set) var game: GuessWordGameEngine
 
@@ -99,6 +99,7 @@ public struct GameEditorView: View
             return
         }
         
+        // TODO: replace with actor call
         game.setMasterWord(rawMasterWord)
         
         onChoose()
@@ -108,13 +109,21 @@ public struct GameEditorView: View
     
 } // struct GameEditorView
 
-#Preview(traits: .swiftData)
-{
-    @Previewable
-    var game = NewGameBuilder.newGameFor(masterWord: "HELLO")
-        
-    GameEditorView(game: game)
-    {
-        print("[preview] game submitted")
-    }
-}
+//#Preview(traits: .swiftData)
+//{
+//    @Previewable
+//    var game = NewGameBuilder.newGameFor(masterWord: "HELLO")
+//        
+//    GameEditorView(game: game)
+//    {
+//        print("[preview] game submitted")
+//    }
+//    .environment(
+//       \.buildDataActorBackground
+//     , DataActorFactory.shared.getDataActorBuilder()
+//    )
+//    .environment(
+//        \.buildDataActorMain
+//     , DataActorFactory.shared.getDataActorBuilderWithMainContext()
+//    )
+//}

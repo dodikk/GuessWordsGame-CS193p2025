@@ -10,23 +10,41 @@ import Foundation
 
 public class CodeWord
 {
+    public let dataActorBackground: CodeWordEditActor
+    public let dataActorMain      : CodeWordEditActor
+    
     // MARK: - fields
     public private(set) var wordOnDisk: CodeWordEntity
 
     
     // MARK: - init
-    public init(wordOnDisk: CodeWordEntity)
+    public init(
+          wordOnDisk         : CodeWordEntity
+        , dataActorBackground: CodeWordEditActor
+        , dataActorMain      : CodeWordEditActor
+        
+    )
     {
-        self.wordOnDisk = wordOnDisk
+        self.wordOnDisk          = wordOnDisk
+        self.dataActorBackground = dataActorBackground
+        self.dataActorMain       = dataActorMain
     }
     
-    public init(word: String, kind: Kind)
+    public init(
+          word: String
+        , kind: Kind
+        , dataActorBackground: CodeWordEditActor
+        , dataActorMain      : CodeWordEditActor
+    )
     {
         self.wordOnDisk = CodeWordEntity(
             rawCodeKind        : kind.description
           , wordText           : word
           , timestampLastEdited: .now
         )
+        
+        self.dataActorBackground = dataActorBackground
+        self.dataActorMain       = dataActorMain
     }
     
     // MARK: - readonly

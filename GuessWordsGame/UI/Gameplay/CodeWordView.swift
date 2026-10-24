@@ -147,71 +147,98 @@ fileprivate struct Selection
     static let shape = RoundedRectangle(cornerRadius: cornerRadius)
 }
 
-#Preview(traits: .swiftData)
-{
-    CodeWordView(
-        codeWordData: CodeWord(
-              word: "UNK"
-            , kind: .unknown
-        )
-    )
-    .padding(.horizontal)
-    
-    CodeWordView(
-        codeWordData: CodeWord(
-              word: "YES"
-            , kind: .master(isHidden: true)
-        )
-    )
-    .padding(.horizontal)
-    
-    CodeWordView(
-        codeWordData: CodeWord(
-              word: "HOME"
-            , kind: .guess
-        )
-    )
-    .padding(.horizontal)
-    
-    CodeWordView(
-        codeWordData: CodeWord(
-              word: "DOOR" // actually "BOOK"
-            , kind: .attempt(matches: [.nomatch, .exact, .exact, .nomatch])
-        )
-    )
-    .padding(.horizontal)
-    
-    CodeWordView(
-        codeWordData: CodeWord(
-              word: "BILL" // actually "LIME"
-            , kind: .attempt(matches: [.nomatch, .exact, .inexact, .inexact])
-        )
-    )
-    .padding(.horizontal)
-    
-    
-    CodeWordView(
-        codeWordData: CodeWord(
-                word: "AKKORD"
-              , kind: .attempt(matches: [.nomatch, .inexact, .inexact, .exact, .nomatch, .nomatch])
-        )
-    )
-    .padding(.horizontal)
-    
-    CodeWordView(
-        codeWordData: CodeWord(
-              word: "DOG"
-            , kind: .attempt(matches: [.inexact, .exact, .inexact])
-        )
-    )
-    .padding(.horizontal)
-    
-    CodeWordView(
-        codeWordData: CodeWord(
-              word: "G P" // "GAP" with an  actual gap; actually "RAP"
-            , kind: .attempt(matches: [.inexact, .nomatch, .exact])
-        )
-    )
-    .padding(.horizontal)
-    
-} // preview
+//#Preview(traits: .swiftData)
+//{
+//    @Previewable @State var tmpDataActorBackground: CodeWordEditActor?
+//    @Previewable @State var tmpDataActorMain: CodeWordEditActor?
+//    
+//    Group
+//    {
+//        CodeWordView(
+//            codeWordData: CodeWord(
+//                word: "UNK"
+//                , kind: .unknown
+//                , dataActorBackground: tmpDataActorBackground!
+//                , dataActorMain: tmpDataActorMain!
+//            )
+//        )
+//        .padding(.horizontal)
+//        
+//        CodeWordView(
+//            codeWordData: CodeWord(
+//                word: "YES"
+//                , kind: .master(isHidden: true)
+//                , dataActorBackground: tmpDataActorBackground!
+//                , dataActorMain: tmpDataActorMain!
+//            )
+//        )
+//        .padding(.horizontal)
+//        
+//        CodeWordView(
+//            codeWordData: CodeWord(
+//                word: "HOME"
+//                , kind: .guess
+//                , dataActorBackground: tmpDataActorBackground!
+//                , dataActorMain: tmpDataActorMain!
+//            )
+//        )
+//        .padding(.horizontal)
+//        
+//        CodeWordView(
+//            codeWordData: CodeWord(
+//                word: "DOOR" // actually "BOOK"
+//                , kind: .attempt(matches: [.nomatch, .exact, .exact, .nomatch])
+//                , dataActorBackground: tmpDataActorBackground!
+//                , dataActorMain: tmpDataActorMain!
+//            )
+//        )
+//        .padding(.horizontal)
+//        
+//        CodeWordView(
+//            codeWordData: CodeWord(
+//                word: "BILL" // actually "LIME"
+//                , kind: .attempt(matches: [.nomatch, .exact, .inexact, .inexact])
+//                , dataActorBackground: tmpDataActorBackground!
+//                , dataActorMain: tmpDataActorMain!
+//            )
+//        )
+//        .padding(.horizontal)
+//        
+//        
+//        CodeWordView(
+//            codeWordData: CodeWord(
+//                word: "AKKORD"
+//                , kind: .attempt(matches: [.nomatch, .inexact, .inexact, .exact, .nomatch, .nomatch])
+//                , dataActorBackground: tmpDataActorBackground!
+//                , dataActorMain: tmpDataActorMain!
+//            )
+//        )
+//        .padding(.horizontal)
+//        
+//        CodeWordView(
+//            codeWordData: CodeWord(
+//                word: "DOG"
+//                , kind: .attempt(matches: [.inexact, .exact, .inexact])
+//                , dataActorBackground: tmpDataActorBackground!
+//                , dataActorMain: tmpDataActorMain!
+//            )
+//        )
+//        .padding(.horizontal)
+//        
+//        CodeWordView(
+//            codeWordData: CodeWord(
+//                word: "G P" // "GAP" with an  actual gap; actually "RAP"
+//                , kind: .attempt(matches: [.inexact, .nomatch, .exact])
+//                , dataActorBackground: tmpDataActorBackground!
+//                , dataActorMain: tmpDataActorMain!
+//            )
+//        )
+//        .padding(.horizontal)
+//    }
+//    .task
+//    {
+//        tmpDataActorBackground = await DataActorFactory.shared.getDataActorBuilder()()
+//        tmpDataActorMain = await DataActorFactory.shared.getDataActorBuilderWithMainContext()()
+//    }
+//    
+//} // preview
