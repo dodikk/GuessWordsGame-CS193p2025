@@ -180,6 +180,8 @@ public class GuessWordGameEngine
         _       pressedLetter: String,
         atIndex selection    : Int
     )
+    async
+    throws
     {
         guard (0..<wordLength).contains(selection)
         else
@@ -188,10 +190,14 @@ public class GuessWordGameEngine
             return
         }
         
-        self.currentGuess.setLetter(pressedLetter, atIndex: selection)
+        try await self.currentGuess.setLetter(pressedLetter, atIndex: selection)
     }
     
-    public func backspace(atIndex selection: Int)
+    public func backspace(
+        atIndex selection: Int
+    )
+    async
+    throws
     {
         guard (0..<wordLength).contains(selection)
         else
@@ -200,7 +206,7 @@ public class GuessWordGameEngine
             return
         }
         
-        self.currentGuess.removeLetter(atIndex: selection)
+        try await self.currentGuess.removeLetter(atIndex: selection)
     }
     
     public func submitCurrentGuess()

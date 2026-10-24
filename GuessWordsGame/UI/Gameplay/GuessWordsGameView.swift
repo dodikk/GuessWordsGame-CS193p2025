@@ -177,17 +177,38 @@ public struct GuessWordsGameView: View
                         {
                             pressedLetter in
                             
-                            // TODO: handle inputs
-                            self.game.enterLetter(
-                                pressedLetter
-                                , atIndex: self.selection
-                            )
-                            selection = (selection + 1) % game.wordLength
+                            Task
+                            {
+                                do
+                                {
+                                    try await self.game.enterLetter(
+                                        pressedLetter
+                                        , atIndex: self.selection
+                                    )
+                                    selection = (selection + 1) % game.wordLength
+                                }
+                                catch
+                                {
+                                    // TODO: maybe show UI alert later
+                                    print("[error] [swiftdata] game.enterLetter() \(error)")
+                                }
+                            }
                         }
                     , backspaceTapped:
                         {
-                            self.game.backspace(atIndex: self.selection)
-                            selection = ((selection - 1) + game.wordLength) % game.wordLength
+                            Task
+                            {
+                                do
+                                {
+                                    try await self.game.backspace(atIndex: self.selection)
+                                    selection = ((selection - 1) + game.wordLength) % game.wordLength
+                                }
+                                catch
+                                {
+                                    // TODO: maybe show UI alert later
+                                    print("[error] [swiftdata] game.backspace() \(error)")
+                                }
+                            }
                         }
                 )
                 //                .background(in: Rectangle())

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-
+import SwiftData
 
 public class CodeWord
 {
@@ -124,29 +124,25 @@ public class CodeWord
     }
     
     // MARK: - mutating
-    public func setLetter(_ letter: String, atIndex index: Int)
+    public func setLetter(
+          _       letter: String
+        , atIndex index : Int
+    )
+    async throws
     {
-        // TODO: CodeWordEditActor.setLetteerInWord()
-        
-        guard (0..<letterDigits.count).contains(index)
-        else
-        {
-            // TODO: maybe more error handling here
-            return
-        }
-    
-        self.wordOnDisk.wordText =
-            StringUtils.relpaceSingleCharacter(
-                  in  : self.wordOnDisk.wordText
-                , at  : index
-                , with: letter
-            )
+        try await dataActorBackground.setLetterInWord(
+              id: self.wordOnDisk.persistentModelID
+            , letter: letter
+            , atIndex: index
+        )
     }
     
-    public func removeLetter(atIndex index: Int)
-    {
-        // TODO: CodeWordEditActor.removeLetterInWord
-        
+    public func removeLetter(
+        atIndex index: Int
+    )
+    async
+    throws
+    {        
         guard (0..<letterDigits.count).contains(index)
         else
         {
@@ -154,12 +150,10 @@ public class CodeWord
             return
         }
     
-        self.wordOnDisk.wordText =
-            StringUtils.relpaceSingleCharacter(
-                  in  : self.wordOnDisk.wordText
-                , at  : index
-                , with: " "
-            )
+        try await self.dataActorBackground.removeLetterInWord(
+              id: self.wordOnDisk.persistentModelID
+            , atIndex: index
+        )
     }
     
     public func revealMasterCodeWord()
