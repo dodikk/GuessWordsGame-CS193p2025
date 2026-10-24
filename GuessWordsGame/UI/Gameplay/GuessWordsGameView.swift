@@ -294,20 +294,10 @@ public struct GuessWordsGameView: View
 
 #Preview(traits: .swiftData)
 {
-    @Previewable @State var game: GuessWordGameEngine?
-    
-    Group
+    @Previewable let game = NewGameBuilder.gameForRandomLength(from: Words.shared)
+
+    NavigationStack
     {
-        NavigationStack
-        {
-            if let game
-            {
-                GuessWordsGameView(game: game)
-            }
-        }
-    }
-    .task
-    {
-        game = await NewGameBuilder.gameForRandomLength(from: Words.shared)
+        GuessWordsGameView(game: game)
     }
 }

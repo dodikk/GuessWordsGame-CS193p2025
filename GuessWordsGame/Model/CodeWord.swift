@@ -10,31 +10,19 @@ import SwiftData
 
 public class CodeWord
 {
-    public let dataActorBackground: CodeWordEditActor
-    public let dataActorMain      : CodeWordEditActor
-    
     // MARK: - fields
     public private(set) var wordOnDisk: CodeWordEntity
 
     
     // MARK: - init
-    public init(
-          wordOnDisk         : CodeWordEntity
-        , dataActorBackground: CodeWordEditActor
-        , dataActorMain      : CodeWordEditActor
-        
-    )
+    public init(wordOnDisk: CodeWordEntity)
     {
-        self.wordOnDisk          = wordOnDisk
-        self.dataActorBackground = dataActorBackground
-        self.dataActorMain       = dataActorMain
+        self.wordOnDisk = wordOnDisk
     }
     
     public init(
           word: String
         , kind: Kind
-        , dataActorBackground: CodeWordEditActor
-        , dataActorMain      : CodeWordEditActor
     )
     {
         self.wordOnDisk = CodeWordEntity(
@@ -42,9 +30,6 @@ public class CodeWord
           , wordText           : word
           , timestampLastEdited: .now
         )
-        
-        self.dataActorBackground = dataActorBackground
-        self.dataActorMain       = dataActorMain
     }
     
     // MARK: - readonly
@@ -114,6 +99,10 @@ public class CodeWord
     async
     throws
     {
+        let dataActorBackground = CodeWordEditActor(
+            modelContainer: DataActorFactory.shared.sharedModelContainer
+        )
+        
         try await dataActorBackground.setLetterInWord(
               id     : self.wordOnDisk.id
             , letter : letter
@@ -134,7 +123,11 @@ public class CodeWord
             return
         }
     
-        try await self.dataActorBackground.removeLetterInWord(
+        let dataActorBackground = CodeWordEditActor(
+            modelContainer: DataActorFactory.shared.sharedModelContainer
+        )
+        
+        try await dataActorBackground.removeLetterInWord(
               id: self.wordOnDisk.id
             , atIndex: index
         )
@@ -142,7 +135,11 @@ public class CodeWord
     
     public func revealMasterCodeWord() async throws
     {
-        try await self.dataActorBackground.revealMasterCodeWord(id: wordOnDisk.id)
+        let dataActorBackground = CodeWordEditActor(
+            modelContainer: DataActorFactory.shared.sharedModelContainer
+        )
+        
+        try await dataActorBackground.revealMasterCodeWord(id: wordOnDisk.id)
     }
 } // class CodeWord
 

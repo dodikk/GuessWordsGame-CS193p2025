@@ -130,20 +130,10 @@ public struct GameEditorView: View
 
 #Preview(traits: .swiftData)
 {
-    @Previewable @State var game: GuessWordGameEngine?
-
-    Group
+    @Previewable let game = NewGameBuilder.newGameFor(masterWord: "HELLO")
+       
+    GameEditorView(game: game)
     {
-        if let game
-        {
-            GameEditorView(game: game)
-            {
-                print("[preview] game submitted")
-            }
-        }
-    }
-    .task
-    {
-        game = await NewGameBuilder.newGameFor(masterWord: "HELLO")
+        print("[preview] game submitted")
     }
 }

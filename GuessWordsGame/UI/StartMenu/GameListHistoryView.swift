@@ -28,24 +28,10 @@ public struct GameListHistoryView: View
     // MARK: - Data owned by me
     private var games: Array<GuessWordGameEngine>
     {
-        guard let dataActorBackground
-            , let dataActorMain
-        else
+        rawGames.map
         {
-            return []
+            GuessWordGameEngine(gameOnDisk: $0)
         }
-        
-        let result = rawGames.map
-        {
-            
-            GuessWordGameEngine(
-                  gameOnDisk         : $0
-                , dataActorBackground: dataActorBackground
-                , dataActorMain      : dataActorMain
-            )
-        }
-        
-        return result
     }
     
     @State
@@ -291,25 +277,21 @@ public struct GameListHistoryView: View
                     , currentGuessWord: storedGuessStubCopy
                 )
             
-            if let dataActorBackground, let dataActorMain
-            {
                 
-                let newGameDeepCopy = GuessWordGameEngine(
-                    gameOnDisk: storedNewGameDeepCopy
-                    , dataActorBackground: dataActorBackground
-                    , dataActorMain: dataActorMain
-                )
+            let newGameDeepCopy = GuessWordGameEngine(
+                gameOnDisk: storedNewGameDeepCopy
+            )
 
-                GameEditorView(game: newGameDeepCopy)
+            GameEditorView(game: newGameDeepCopy)
+            {
+                if rawGames.contains(newGame.gameOnDisk)
                 {
-                    if rawGames.contains(newGame.gameOnDisk)
-                    {
-                        modelContext.delete(newGame.gameOnDisk)
-                    }
-                    
-                    modelContext.insert(newGameDeepCopy.gameOnDisk)
+                    modelContext.delete(newGame.gameOnDisk)
                 }
-            } // if let actor
+                
+                modelContext.insert(newGameDeepCopy.gameOnDisk)
+            }
+         
         } // if let newGame
     } // @ViewBuilder var gameEditor
     
@@ -330,16 +312,9 @@ public struct GameListHistoryView: View
     
     private func didTapNewGameButton() -> Void
     {
-        Task
+        withAnimation
         {
-            // @MainActor
-            
-            let tmpNewGame = await NewGameBuilder.gameForRandomLength(from: Words.shared)
-            
-            withAnimation
-            {
-                newGame = tmpNewGame
-            }
+            newGame = NewGameBuilder.gameForRandomLength(from: Words.shared)
         }
     }
 } // struct GameListHistoryView

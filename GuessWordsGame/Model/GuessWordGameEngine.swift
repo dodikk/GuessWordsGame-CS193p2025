@@ -18,16 +18,9 @@ public class GuessWordGameEngine
     // MARK: - stored data
     public private(set) var gameOnDisk: GameEntity
     
-    public let dataActorBackground: CodeWordEditActor
-    public let dataActorMain      : CodeWordEditActor
-    
     public var masterCodeWord: CodeWord
     {
-        CodeWord(
-              wordOnDisk         : gameOnDisk.masterCodeWord
-            , dataActorBackground: self.dataActorBackground
-            , dataActorMain      : self.dataActorMain
-        )
+        CodeWord(wordOnDisk: gameOnDisk.masterCodeWord)
     }
 
     public var attemptHistory: Array<CodeWord>
@@ -36,11 +29,7 @@ public class GuessWordGameEngine
             .sorted { $0.timestampLastEdited > $1.timestampLastEdited }
             .map
             {
-                CodeWord(
-                      wordOnDisk         : $0
-                    , dataActorBackground: self.dataActorBackground
-                    , dataActorMain      : self.dataActorMain
-                )
+                CodeWord(wordOnDisk: $0)
             }
     }
     
@@ -76,11 +65,7 @@ public class GuessWordGameEngine
     //
     public var currentGuess: CodeWord
     {
-        CodeWord(
-              wordOnDisk         : gameOnDisk.currentGuessWord
-            , dataActorBackground: self.dataActorBackground
-            , dataActorMain      : self.dataActorMain
-        )
+        CodeWord(wordOnDisk: gameOnDisk.currentGuessWord)
     }
     
     
@@ -123,15 +108,9 @@ public class GuessWordGameEngine
         self.gameOnDisk.attemptHistory.count
     }
     
-    public init(
-          gameOnDisk         : GameEntity
-        , dataActorBackground: CodeWordEditActor
-        , dataActorMain      : CodeWordEditActor
-    )
+    public init(gameOnDisk: GameEntity)
     {
-        self.gameOnDisk          = gameOnDisk
-        self.dataActorBackground = dataActorBackground
-        self.dataActorMain       = dataActorMain
+        self.gameOnDisk = gameOnDisk
     }
 
     public var wordLength: Int
@@ -159,7 +138,11 @@ public class GuessWordGameEngine
     
     public func setMasterWord(_ rawWord: String) async throws
     {
-        try await self.dataActorMain.setMasterWordForGame(
+        let dataActorBackground = CodeWordEditActor(
+            modelContainer: DataActorFactory.shared.sharedModelContainer
+        )
+        
+        try await dataActorBackground.setMasterWordForGame(
               id  : self.gameOnDisk.id
             , word: rawWord
         )
@@ -206,7 +189,11 @@ public class GuessWordGameEngine
     
     public func submitCurrentGuess() async throws
     {
-        try await self.dataActorBackground.submitCurrentGuessForGame(id: gameOnDisk.id)
+        let dataActorBackground = CodeWordEditActor(
+            modelContainer: DataActorFactory.shared.sharedModelContainer
+        )
+        
+        try await dataActorBackground.submitCurrentGuessForGame(id: gameOnDisk.id)
     }
 } // struct
 
