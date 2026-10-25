@@ -6,6 +6,10 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		4F91A916308DA339006C136B /* ModelActorX in Frameworks */ = {isa = PBXBuildFile; productRef = 4F91A915308DA339006C136B /* ModelActorX */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		4F863DD23070299800CA18FE /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -51,6 +55,7 @@
 		4F863DC13070299700CA18FE /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				4F91A916308DA339006C136B /* ModelActorX in Frameworks */,
 			);
 		};
 		4F863DCE3070299800CA18FE /* Frameworks */ = {
@@ -103,6 +108,9 @@
 				4F863DC63070299700CA18FE /* GuessWordsGame */,
 			);
 			name = GuessWordsGame;
+			packageProductDependencies = (
+				4F91A915308DA339006C136B /* ModelActorX */,
+			);
 			productName = GuessWordsGame;
 			productReference = 4F863DC43070299700CA18FE /* GuessWordsGame.app */;
 			productType = "com.apple.product-type.application";
@@ -181,6 +189,9 @@
 			);
 			mainGroup = 4F863DBB3070299700CA18FE;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4F91A914308DA339006C136B /* XCRemoteSwiftPackageReference "ModelActorX" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4F863DC53070299700CA18FE /* Products */;
 			projectDirPath = "";
@@ -540,6 +551,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4F91A914308DA339006C136B /* XCRemoteSwiftPackageReference "ModelActorX" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/fatbobman/ModelActorX.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.4.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4F91A915308DA339006C136B /* ModelActorX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4F91A914308DA339006C136B /* XCRemoteSwiftPackageReference "ModelActorX" */;
+			productName = ModelActorX;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 4F863DBC3070299700CA18FE /* Project object */;
 	validationLevel = 1;
