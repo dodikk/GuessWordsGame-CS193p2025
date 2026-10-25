@@ -292,12 +292,12 @@ public struct GuessWordsGameView: View
     
 } // struct GuessWordsGameView
 
-#Preview(traits: .swiftData)
-{
-    @Previewable let game = NewGameBuilder.gameForRandomLength(from: Words.shared)
-
-    NavigationStack
-    {
-        GuessWordsGameView(game: game)
-    }
-}
+//#Preview(traits: .swiftData)
+//{
+//    @Previewable let game = NewGameBuilder.gameForRandomLength(from: Words.shared)
+//
+//    NavigationStack
+//    {
+//        GuessWordsGameView(game: game)
+//    }
+//}

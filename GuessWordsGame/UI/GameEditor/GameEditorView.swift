@@ -11,10 +11,12 @@ public struct GameEditorView: View
 {
     @Environment(\.dismiss) var dismiss
         
-    @Bindable
-    public private(set) var game: GuessWordGameEngine
+//    @Bindable
+//    public private(set) var game: GuessWordGameEngine
+    public let initialMasterCodeWord: String
+    
 
-    public let onChoose: () -> Void
+    public let onChoose: (String) -> Void
     
     @State
     private var _wordValidator = UITextChecker()
@@ -40,7 +42,7 @@ public struct GameEditorView: View
                     .autocapitalization(.allCharacters)
                     .onAppear
                     {
-                        rawMasterWord = game.masterCodeWord.rawWord
+                        rawMasterWord = initialMasterCodeWord
                         isMasterWordInputFocused = true
                     }
             } // Form
@@ -82,7 +84,6 @@ public struct GameEditorView: View
                         {
                             Text("Only atomic english words are allowed. No other languages. No spaces or other special symbols. Please.")
                         }
-                    
                 }
                 
             } // Form.toolbar
@@ -98,42 +99,19 @@ public struct GameEditorView: View
             isSubmitValidationFailed = true
             return
         }
-        
-        Task
-        {
-            defer
-            {
-                await MainActor.run
-                {
-                    onChoose()
-                    dismiss()
-                }
-            }
-            
-            
-            do
-            {
-                try await game.setMasterWord(rawMasterWord)
-            }
-            catch
-            {
-                print("[error] [SwiftData] game.setMasterWord() \(error)")
-            }
-        }
-        
-        
-        
+
+        onChoose(rawMasterWord)
+        dismiss()
     }
-    
-    
+
 } // struct GameEditorView
 
-#Preview(traits: .swiftData)
-{
-    @Previewable let game = NewGameBuilder.newGameFor(masterWord: "HELLO")
-       
-    GameEditorView(game: game)
-    {
-        print("[preview] game submitted")
-    }
-}
+//#Preview(traits: .swiftData)
+//{
+//    @Previewable let game = NewGameBuilder.newGameFor(masterWord: "HELLO")
+//       
+//    GameEditorView(game: game)
+//    {
+//        print("[preview] game submitted")
+//    }
+//}

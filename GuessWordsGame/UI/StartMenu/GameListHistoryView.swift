@@ -34,8 +34,6 @@ public struct GameListHistoryView: View
         }
     }
     
-    @State
-    private var newGame: GuessWordGameEngine? = nil
         
     
     private var sortedGames: Array<GuessWordGameEngine>
@@ -49,17 +47,19 @@ public struct GameListHistoryView: View
     }
     
     
+    @State
+    private var newGameMasterWord: String? = nil
     private var showGameEditor: Binding<Bool>
     {
         Binding<Bool>(
-            get: { newGame != nil },
+            get: { newGameMasterWord != nil },
             set:
             {
                 newValue in
                 
                 if !newValue
                 {
-                    newGame = nil
+                    newGameMasterWord = nil
                 }
             }
         )
@@ -149,7 +149,7 @@ public struct GameListHistoryView: View
                     // need this logic on ipad
                     // therefore if
                     //
-                    newGame   = nil
+                    newGameMasterWord = nil
                     selection = self.sortedGames.first
                 }
             }
@@ -259,38 +259,28 @@ public struct GameListHistoryView: View
     @ViewBuilder
     private var gameEditor: some View
     {
-        if let newGame
+        if let newGameMasterWord
         {
-            let storedMasterCodeCopy = CodeWordEntity(
-                  rawCodeKind: CodeWord.Kind.master(isHidden: true).description
-                , wordText   : newGame.masterCodeWord.rawWord
-            )
-            
-            let storedGuessStubCopy = CodeWordEntity(
-                  rawCodeKind: CodeWord.Kind.guess.description
-                , wordText   : newGame.currentGuess.rawWord
-            )
-            
-            let storedNewGameDeepCopy =
-                GameEntity(
-                      masterCodeWord: storedMasterCodeCopy
-                    , currentGuessWord: storedGuessStubCopy
-                )
-            
-                
-            let newGameDeepCopy = GuessWordGameEngine(
-                gameOnDisk: storedNewGameDeepCopy
-            )
-
-            GameEditorView(game: newGameDeepCopy)
+            GameEditorView(initialMasterCodeWord: newGameMasterWord)
             {
-                if rawGames.contains(newGame.gameOnDisk)
-                {
-                    modelContext.delete(newGame.gameOnDisk)
-                }
+                masterCodeUserInput in
                 
-                modelContext.insert(newGameDeepCopy.gameOnDisk)
-            }
+                Task
+                {
+                    let dataActor = CodeWordEditActor(
+                        modelContainer: DataActorFactory.shared.sharedModelContainer
+                    )
+                    
+                    do
+                    {
+                        try await dataActor.createGameWithMasterCodeWord(masterCodeUserInput)
+                    }
+                    catch
+                    {
+                        print("[error] [SwiftData] dataActor.createGameWithMasterCodeWord() \(error)")
+                    }
+                } // Task
+            } // GameEditorView
          
         } // if let newGame
     } // @ViewBuilder var gameEditor
@@ -298,14 +288,41 @@ public struct GameListHistoryView: View
     
     private func removeGame(_ singleGame: GuessWordGameEngine)
     {
-        modelContext.delete(singleGame.gameOnDisk)
+        Task
+        {
+            let dataActor = CodeWordEditActor(
+                modelContainer: DataActorFactory.shared.sharedModelContainer
+            )
+            
+            do
+            {
+                try await dataActor.deleteSingleGameRecord(id: singleGame.gameOnDisk.id)
+            }
+            catch
+            {
+                print("[error] [SwiftData] dataActor.deleteSingleGameRecord() \(error)")
+            }
+        }
     }
     
     private func removeItemAtSortedIndex(_ indexesToDelete: IndexSet) -> Void
     {
-        for singleIndex in indexesToDelete
+        let idsToDelete = indexesToDelete.map { sortedGames[$0].gameOnDisk.id }
+        
+        Task
         {
-            modelContext.delete(sortedGames[singleIndex].gameOnDisk)
+            let dataActor = CodeWordEditActor(
+                modelContainer: DataActorFactory.shared.sharedModelContainer
+            )
+            
+            do
+            {
+                try await dataActor.deleteMultipleGameRecords(multipleIds: idsToDelete)
+            }
+            catch
+            {
+                print("[error] [SwiftData] dataActor.deleteMultipleGameRecords() \(error)")
+            }
         }
     }
     
@@ -314,7 +331,8 @@ public struct GameListHistoryView: View
     {
         withAnimation
         {
-            newGame = NewGameBuilder.gameForRandomLength(from: Words.shared)
+            // TODO: maybe move to actor
+            self.newGameMasterWord = NewGameBuilder.generateTextOfRandomLength(from: Words.shared)
         }
     }
 } // struct GameListHistoryView

@@ -20,17 +20,17 @@ public class CodeWord
         self.wordOnDisk = wordOnDisk
     }
     
-    public init(
-          word: String
-        , kind: Kind
-    )
-    {
-        self.wordOnDisk = CodeWordEntity(
-            rawCodeKind        : kind.description
-          , wordText           : word
-          , timestampLastEdited: .now
-        )
-    }
+//    public init(
+//          word: String
+//        , kind: Kind
+//    )
+//    {
+//        self.wordOnDisk = CodeWordEntity(
+//            rawCodeKind        : kind.description
+//          , wordText           : word
+//          , timestampLastEdited: .now
+//        )
+//    }
     
     // MARK: - readonly
     public var letterDigits: Array<String?>

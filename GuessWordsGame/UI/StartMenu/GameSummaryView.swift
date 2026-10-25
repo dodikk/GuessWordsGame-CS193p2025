@@ -51,9 +51,9 @@ extension GameSummaryView: Hashable
     }
 }
 
-#Preview
-{
-    @Previewable let game = NewGameBuilder.newGameFor(masterWord: "HELLO")
-    
-    GameSummaryView(game: game)
-}
+//#Preview
+//{
+//    @Previewable let game = NewGameBuilder.newGameFor(masterWord: "HELLO")
+//    
+//    GameSummaryView(game: game)
+//}

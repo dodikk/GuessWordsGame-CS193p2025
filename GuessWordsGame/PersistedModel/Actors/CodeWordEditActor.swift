@@ -67,6 +67,8 @@ extension CodeWordEditActor
         gameOnDisk.isGameOver = false
         gameOnDisk.attemptHistory = []
         gameOnDisk.timestampLastPlayedAt = Date.now
+        
+        try modelContext.save()
     }
     
     public func submitCurrentGuessForGame(
@@ -112,6 +114,54 @@ extension CodeWordEditActor
             )
         }
         
+        try modelContext.save()
+    }
+    
+    @discardableResult
+    public func createGameWithMasterCodeWord(
+        _ masterCodeText: String
+    )
+    throws -> PersistentIdentifier
+    {
+        let masterCodeWord = CodeWordEntity(
+              rawCodeKind: CodeWord.Kind.master(isHidden: true).description
+            , wordText: masterCodeText
+            , timestampLastEdited: .now
+        )
+        
+        let whitespacesForGuess = StringUtils.buildGuessWordFor(masterWord: masterCodeText)
+        let guessWord = CodeWordEntity(
+            rawCodeKind: CodeWord.Kind.guess.description
+          , wordText   : whitespacesForGuess
+          , timestampLastEdited: .now
+        )
+        
+        let game = GameEntity(
+            masterCodeWord  : masterCodeWord
+          , currentGuessWord: guessWord
+        )
+        modelContext.insert(game)
+        
+        try modelContext.save()
+        return game.persistentModelID
+    }
+    
+    public func deleteSingleGameRecord(id: PersistentIdentifier) throws
+    {
+        let objectToDelete = modelContext.model(for: id)
+        modelContext.delete(objectToDelete)
+        try modelContext.save()
+    }
+    
+    public func deleteMultipleGameRecords(
+        multipleIds: Array<PersistentIdentifier>
+    ) throws
+    {
+        for singleId in multipleIds
+        {
+            let objectToDelete = modelContext.model(for: singleId)
+            modelContext.delete(objectToDelete)
+        }
         try modelContext.save()
     }
 }
