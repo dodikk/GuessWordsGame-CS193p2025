@@ -193,7 +193,7 @@ public class GuessWordGameEngine
             modelContainer: DataActorFactory.shared.sharedModelContainer
         )
         
-        try await dataActorBackground.submitCurrentGuessForGame(id: gameOnDisk.id)
+        try await dataActorBackground.submitCurrentGuessForGame(id: gameOnDisk.persistentModelID)
     }
 } // struct
 

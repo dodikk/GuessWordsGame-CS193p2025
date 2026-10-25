@@ -104,9 +104,10 @@ public class CodeWord
         )
         
         try await dataActorBackground.setLetterInWord(
-              id     : self.wordOnDisk.id
+              id     : self.wordOnDisk.persistentModelID
             , letter : letter
             , atIndex: index
+            , oldText: self.wordOnDisk.wordText
         )
     }
     
@@ -128,8 +129,9 @@ public class CodeWord
         )
         
         try await dataActorBackground.removeLetterInWord(
-              id: self.wordOnDisk.id
+              id: self.wordOnDisk.persistentModelID
             , atIndex: index
+            , oldText: self.wordOnDisk.wordText
         )
     }
     

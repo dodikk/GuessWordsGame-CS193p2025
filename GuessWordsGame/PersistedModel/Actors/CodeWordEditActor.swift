@@ -212,24 +212,28 @@ extension CodeWordEditActor
           id: PersistentIdentifier
         , letter: String
         , atIndex index: Int
+        , oldText: String
     ) throws
     {
         try implSetLetterInWord(
               id     : id
             , letter : letter
             , atIndex: index
+            , oldText: oldText
         )
     }
     
     public func removeLetterInWord(
           id: PersistentIdentifier
         , atIndex index: Int
+        , oldText: String
     ) throws
     {
         try implSetLetterInWord(
               id     : id
             , letter : " "
             , atIndex: index
+            , oldText: oldText
         )
     }
     
@@ -237,18 +241,20 @@ extension CodeWordEditActor
         id: PersistentIdentifier
       , letter: String
       , atIndex index: Int
+      , oldText: String
     ) throws
     {
       guard let wordEntity =
-          // self[id, as: CodeWordEntity.self]
-          modelContext.model(for: id) as? CodeWordEntity
+           self[id, as: CodeWordEntity.self]
+//          modelContext.model(for: id) as? CodeWordEntity
       else
       {
           return
       }
       
-      let letterDigits = StringUtils.stringToLetterDigits(wordEntity.wordText)
-      
+      // let letterDigits = StringUtils.stringToLetterDigits(wordEntity.wordText)
+      let letterDigits = StringUtils.stringToLetterDigits(oldText)
+        
       guard (0..<letterDigits.count).contains(index)
       else
       {
@@ -258,7 +264,7 @@ extension CodeWordEditActor
 
       wordEntity.wordText =
           StringUtils.relpaceSingleCharacter(
-                in  : wordEntity.wordText
+                in  : oldText
               , at  : index
               , with: letter
           )
