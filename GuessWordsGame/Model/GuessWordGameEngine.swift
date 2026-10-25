@@ -20,7 +20,10 @@ public class GuessWordGameEngine
     
     public var masterCodeWord: CodeWord
     {
-        CodeWord(wordOnDisk: gameOnDisk.masterCodeWord)
+        CodeWord(
+              wordOnDisk: gameOnDisk.masterCodeWord
+            , gameId    : gameOnDisk.persistentModelID
+        )
     }
 
     public var attemptHistory: Array<CodeWord>
@@ -29,7 +32,10 @@ public class GuessWordGameEngine
             .sorted { $0.timestampLastEdited > $1.timestampLastEdited }
             .map
             {
-                CodeWord(wordOnDisk: $0)
+                CodeWord(
+                      wordOnDisk: $0
+                    , gameId    : gameOnDisk.persistentModelID
+                )
             }
     }
     
@@ -65,7 +71,10 @@ public class GuessWordGameEngine
     //
     public var currentGuess: CodeWord
     {
-        CodeWord(wordOnDisk: gameOnDisk.currentGuessWord)
+        CodeWord(
+              wordOnDisk: gameOnDisk.currentGuessWord
+            , gameId    : gameOnDisk.persistentModelID
+        )
     }
     
     

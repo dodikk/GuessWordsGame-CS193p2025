@@ -19,11 +19,11 @@ public struct GameListHistoryView: View
     @Binding
     public private(set) var selection: GuessWordGameEngine?
     
-    @State
-    private var dataActorBackground: CodeWordEditActor?
-    
-    @State
-    private var dataActorMain: CodeWordEditActor?
+//    @State
+//    private var dataActorBackground: CodeWordEditActor?
+//    
+//    @State
+//    private var dataActorMain: CodeWordEditActor?
     
     // MARK: - Data owned by me
     private var games: Array<GuessWordGameEngine>
@@ -201,11 +201,14 @@ public struct GameListHistoryView: View
                 
             } // List.toolbar
         } // Group
-        .task
-        {
-            self.dataActorBackground = await DataActorFactory.shared.getDataActorBuilder()()
-            self.dataActorMain = await DataActorFactory.shared.getDataActorBuilderWithMainContext()()
-        }
+//        .task
+//        {
+//            self.dataActorBackground =
+//                // await DataActorFactory.shared.getDataActorBuilder()()
+//                CodeWordEditActor(modelContainer: DataActorFactory.shared.sharedModelContainer)
+//            
+////            self.dataActorMain = await DataActorFactory.shared.getDataActorBuilderWithMainContext()()
+//        }
         
     } // var body
     

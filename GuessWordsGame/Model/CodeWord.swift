@@ -13,13 +13,18 @@ public class CodeWord
     // MARK: - fields
     public private(set) var wordOnDisk: CodeWordEntity
 
+    private let gameId: PersistentIdentifier
     
     // MARK: - init
-    public init(wordOnDisk: CodeWordEntity)
+    public init(
+          wordOnDisk: CodeWordEntity
+        , gameId    : PersistentIdentifier
+    )
     {
         self.wordOnDisk = wordOnDisk
+        self.gameId     = gameId
     }
-    
+
 //    public init(
 //          word: String
 //        , kind: Kind
@@ -105,6 +110,7 @@ public class CodeWord
         
         try await dataActorBackground.setLetterInWord(
               id     : self.wordOnDisk.persistentModelID
+            , gameId : self.gameId
             , letter : letter
             , atIndex: index
             , oldText: self.wordOnDisk.wordText
@@ -130,6 +136,7 @@ public class CodeWord
         
         try await dataActorBackground.removeLetterInWord(
               id: self.wordOnDisk.persistentModelID
+            , gameId : self.gameId
             , atIndex: index
             , oldText: self.wordOnDisk.wordText
         )

@@ -67,21 +67,21 @@ public final class DataActorFactory: Sendable
     }()
     
     
-    public func getDataActorBuilder(
-        preview: Bool = false
-    ) -> fBuildDataActorBackground
-    {
-        let container = preview ? previewContainer : sharedModelContainer
-        return { CodeWordEditActor(modelContainer: container) }
-    }
-
-    public func getDataActorBuilderWithMainContext(
-        preview: Bool = false
-    ) -> fBuildDataActorMain
-    {
-      let container = preview ? previewContainer : sharedModelContainer
-      return { CodeWordEditActor(modelContainer: container, mainActor: true) }
-    }
+//    public func getDataActorBuilder(
+//        preview: Bool = false
+//    ) -> fBuildDataActorBackground
+//    {
+//        let container = preview ? previewContainer : sharedModelContainer
+//        return { CodeWordEditActor(modelContainer: container) }
+//    }
+//
+//    public func getDataActorBuilderWithMainContext(
+//        preview: Bool = false
+//    ) -> fBuildDataActorMain
+//    {
+//      let container = preview ? previewContainer : sharedModelContainer
+//      return { CodeWordEditActor(modelContainer: container, mainActor: true) }
+//    }
 }
 
 

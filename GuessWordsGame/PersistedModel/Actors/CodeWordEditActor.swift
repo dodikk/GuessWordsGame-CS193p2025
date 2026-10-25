@@ -7,35 +7,36 @@
 
 import Foundation
 import SwiftData
+import ModelActorX
 
-@ModelActor
+@ModelActorX
 public actor CodeWordEditActor
 {
     // inspired by:
     // https://github.com/fatbobman/SwiftDataConcurrencyDemo/blob/main/SwiftDataConcurrencyDemo/DataProvider/Sources/DataProvider/DataHandler.swift
-    
-    @MainActor
-    public init(
-          modelContainer: ModelContainer
-        , mainActor _   : Bool
-    )
-    {
-        //
-        // workaround for update operations in nested sub-views
-        // feedback to Apple (FB13689240)
-        // https://github.com/fatbobman/SwiftDataConcurrencyDemo/
-        //
-        // In this way, we can ensure
-        // that data update operations
-        // are conducted within a DataHandler instance
-        // that is bound to the mainContext on the main thread,
-        // while other operations continue to be executed on non-main threads.
-        //
-        //
-        let modelContext = modelContainer.mainContext
-        self.modelExecutor  = DefaultSerialModelExecutor(modelContext: modelContext)
-        self.modelContainer = modelContainer
-    }
+    //
+//    @MainActor
+//    public init(
+//          modelContainer: ModelContainer
+//        , mainActor _   : Bool
+//    )
+//    {
+//        //
+//        // workaround for update operations in nested sub-views
+//        // feedback to Apple (FB13689240)
+//        // https://github.com/fatbobman/SwiftDataConcurrencyDemo/
+//        //
+//        // In this way, we can ensure
+//        // that data update operations
+//        // are conducted within a DataHandler instance
+//        // that is bound to the mainContext on the main thread,
+//        // while other operations continue to be executed on non-main threads.
+//        //
+//        //
+//        let modelContext = modelContainer.mainContext
+//        self.modelExecutor  = DefaultSerialModelExecutor(modelContext: modelContext)
+//        self.modelContainer = modelContainer
+//    }
 }
 
 extension CodeWordEditActor
@@ -210,6 +211,7 @@ extension CodeWordEditActor
     
     public func setLetterInWord(
           id: PersistentIdentifier
+        , gameId: PersistentIdentifier
         , letter: String
         , atIndex index: Int
         , oldText: String
@@ -217,6 +219,7 @@ extension CodeWordEditActor
     {
         try implSetLetterInWord(
               id     : id
+            , gameId : gameId
             , letter : letter
             , atIndex: index
             , oldText: oldText
@@ -225,12 +228,14 @@ extension CodeWordEditActor
     
     public func removeLetterInWord(
           id: PersistentIdentifier
+        , gameId: PersistentIdentifier
         , atIndex index: Int
         , oldText: String
     ) throws
     {
         try implSetLetterInWord(
               id     : id
+            , gameId : gameId
             , letter : " "
             , atIndex: index
             , oldText: oldText
@@ -239,35 +244,51 @@ extension CodeWordEditActor
     
     fileprivate func implSetLetterInWord(
         id: PersistentIdentifier
+      , gameId: PersistentIdentifier
       , letter: String
       , atIndex index: Int
       , oldText: String
     ) throws
     {
-      guard let wordEntity =
-           self[id, as: CodeWordEntity.self]
-//          modelContext.model(for: id) as? CodeWordEntity
-      else
-      {
-          return
-      }
+        guard let gameEntity = self[gameId, as: GameEntity.self]
+        //    , let wordEntity = self[id, as: CodeWordEntity.self]
+        //          modelContext.model(for: id) as? CodeWordEntity
+        else
+        {
+            print("gameEntity not found \(gameId)")
+            return
+        }
       
-      // let letterDigits = StringUtils.stringToLetterDigits(wordEntity.wordText)
-      let letterDigits = StringUtils.stringToLetterDigits(oldText)
+        // let letterDigits = StringUtils.stringToLetterDigits(wordEntity.wordText)
+        let letterDigits = StringUtils.stringToLetterDigits(oldText)
         
-      guard (0..<letterDigits.count).contains(index)
-      else
-      {
+        guard (0..<letterDigits.count).contains(index)
+        else
+        {
           // TODO: maybe more error handling here
           return
-      }
+        }
 
-      wordEntity.wordText =
-          StringUtils.relpaceSingleCharacter(
-                in  : oldText
-              , at  : index
-              , with: letter
-          )
-      try modelContext.save()
+        let updatedText = StringUtils.relpaceSingleCharacter(
+            in  : oldText
+          , at  : index
+          , with: letter
+        )
+        
+        // TODO: lookup in attempts or masterCode as well
+        let guessWordEntity = gameEntity.currentGuessWord
+        if guessWordEntity.persistentModelID == id
+        {
+            print("implSetLetterInWord() - word id equals")
+            guessWordEntity.wordText = updatedText
+        }
+        else
+        {
+            print("implSetLetterInWord() - word id mismatch \n \(guessWordEntity.persistentModelID) \n \(id)")
+        }
+        
+//        wordEntity.wordText = updatedText
+          
+        try modelContext.save()
     }
 }
