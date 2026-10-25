@@ -250,7 +250,9 @@ extension CodeWordEditActor
       , oldText: String
     ) throws
     {
-        guard let gameEntity = self[gameId, as: GameEntity.self]
+        guard let gameEntity = modelContext.model(for: gameId) as? GameEntity
+//                self[gameId, as: GameEntity.self]
+        //
         //    , let wordEntity = self[id, as: CodeWordEntity.self]
         //          modelContext.model(for: id) as? CodeWordEntity
         else
