@@ -100,11 +100,9 @@ public class CodeWord
     async
     throws
     {
-        let dataActor = CodeWordEditActor(
-              modelContainer: DataActorFactory.shared.sharedModelContainer
-        )
+        let dataActor = await DataActorFactory.shared.getDataActorBuilder()()
         
-        try await dataActor.setLetterInWord(
+        try await dataActor?.setLetterInWord(
               id     : self.wordOnDisk.wordId
             , letter : letter
             , atIndex: index
@@ -124,11 +122,9 @@ public class CodeWord
             return
         }
     
-        let dataActor = CodeWordEditActor(
-              modelContainer: DataActorFactory.shared.sharedModelContainer
-        )
+        let dataActor = await DataActorFactory.shared.getDataActorBuilder()()
         
-        try await dataActor.removeLetterInWord(
+        try await dataActor?.removeLetterInWord(
               id: self.wordOnDisk.wordId
             , atIndex: index
         )
@@ -136,11 +132,9 @@ public class CodeWord
     
     public func revealMasterCodeWord() async throws
     {
-        let dataActor = CodeWordEditActor(
-              modelContainer: DataActorFactory.shared.sharedModelContainer
-        )
+        let dataActor = await DataActorFactory.shared.getDataActorBuilder()()
         
-        try await dataActor.revealMasterCodeWord(id: wordOnDisk.wordId)
+        try await dataActor?.revealMasterCodeWord(id: wordOnDisk.wordId)
     }
 } // class CodeWord
 

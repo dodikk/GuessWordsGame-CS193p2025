@@ -201,15 +201,6 @@ public struct GameListHistoryView: View
                 
             } // List.toolbar
         } // Group
-//        .task
-//        {
-//            self.dataActorBackground =
-//                // await DataActorFactory.shared.getDataActorBuilder()()
-//                CodeWordEditActor(modelContainer: DataActorFactory.shared.sharedModelContainer)
-//            
-////            self.dataActorMain = await DataActorFactory.shared.getDataActorBuilderWithMainContext()()
-//        }
-        
     } // var body
     
     
@@ -270,13 +261,11 @@ public struct GameListHistoryView: View
                 
                 Task
                 {
-                    let dataActor = CodeWordEditActor(
-                        modelContainer: DataActorFactory.shared.sharedModelContainer
-                    )
+                    let dataActor = await DataActorFactory.shared.getDataActorBuilder()()
                     
                     do
                     {
-                        try await dataActor.createGameWithMasterCodeWord(masterCodeUserInput)
+                        try await dataActor?.createGameWithMasterCodeWord(masterCodeUserInput)
                     }
                     catch
                     {
@@ -293,13 +282,11 @@ public struct GameListHistoryView: View
     {
         Task
         {
-            let dataActor = CodeWordEditActor(
-                modelContainer: DataActorFactory.shared.sharedModelContainer
-            )
+            let dataActor = await DataActorFactory.shared.getDataActorBuilder()()
             
             do
             {
-                try await dataActor.deleteSingleGameRecord(id: singleGame.gameOnDisk.gameId)
+                try await dataActor?.deleteSingleGameRecord(id: singleGame.gameOnDisk.gameId)
             }
             catch
             {
@@ -314,13 +301,11 @@ public struct GameListHistoryView: View
         
         Task
         {
-            let dataActor = CodeWordEditActor(
-                modelContainer: DataActorFactory.shared.sharedModelContainer
-            )
+            let dataActor = await DataActorFactory.shared.getDataActorBuilder()()
             
             do
             {
-                try await dataActor.deleteMultipleGameRecords(multipleIds: idsToDelete)
+                try await dataActor?.deleteMultipleGameRecords(multipleIds: idsToDelete)
             }
             catch
             {

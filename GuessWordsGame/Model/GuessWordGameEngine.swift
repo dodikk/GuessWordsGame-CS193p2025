@@ -134,11 +134,9 @@ public class GuessWordGameEngine
     
     public func setMasterWord(_ rawWord: String) async throws
     {
-        let dataActor = CodeWordEditActor(
-            modelContainer: DataActorFactory.shared.sharedModelContainer
-        )
+        let dataActor = await DataActorFactory.shared.getDataActorBuilder()()
         
-        try await dataActor.setMasterWordForGame(
+        try await dataActor?.setMasterWordForGame(
               id  : self.gameOnDisk.gameId
             , word: rawWord
         )
@@ -185,11 +183,9 @@ public class GuessWordGameEngine
     
     public func submitCurrentGuess() async throws
     {
-        let dataActor = CodeWordEditActor(
-            modelContainer: DataActorFactory.shared.sharedModelContainer
-        )
+        let dataActor = await DataActorFactory.shared.getDataActorBuilder()()
         
-        try await dataActor.submitCurrentGuessForGame(id: gameOnDisk.gameId)
+        try await dataActor?.submitCurrentGuessForGame(id: gameOnDisk.gameId)
     }
 } // struct
 
