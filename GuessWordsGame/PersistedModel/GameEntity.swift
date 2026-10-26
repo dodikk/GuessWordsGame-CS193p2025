@@ -8,10 +8,14 @@
 import Foundation
 import SwiftData
 
+public typealias TGameId = UUID
 
 @Model
 public final class GameEntity
 {
+    #Unique<GameEntity>([\.gameId])
+    public var gameId: TGameId = TGameId()
+    
     @Relationship(deleteRule: .cascade)
     public var masterCodeWord: CodeWordEntity =
     CodeWordEntity(

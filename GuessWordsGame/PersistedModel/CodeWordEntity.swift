@@ -8,9 +8,14 @@
 import Foundation
 import SwiftData
 
+public typealias TWordId = UUID
+
 @Model
 public final class CodeWordEntity
 {
+    #Unique<CodeWordEntity>([\.wordId])
+    public var wordId: TWordId = TWordId()
+    
     // MARK: foreign key, reverse relationship
     // TODO: add it back to ctor() when needed
     public var game: GameEntity? = nil

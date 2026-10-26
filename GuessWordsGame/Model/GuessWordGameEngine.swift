@@ -22,7 +22,7 @@ public class GuessWordGameEngine
     {
         CodeWord(
               wordOnDisk: gameOnDisk.masterCodeWord
-            , gameId    : gameOnDisk.persistentModelID
+            , gameId    : gameOnDisk.gameId
         )
     }
 
@@ -34,7 +34,7 @@ public class GuessWordGameEngine
             {
                 CodeWord(
                       wordOnDisk: $0
-                    , gameId    : gameOnDisk.persistentModelID
+                    , gameId    : gameOnDisk.gameId
                 )
             }
     }
@@ -73,7 +73,7 @@ public class GuessWordGameEngine
     {
         CodeWord(
               wordOnDisk: gameOnDisk.currentGuessWord
-            , gameId    : gameOnDisk.persistentModelID
+            , gameId    : gameOnDisk.gameId
         )
     }
     
@@ -152,7 +152,7 @@ public class GuessWordGameEngine
         )
         
         try await dataActorBackground.setMasterWordForGame(
-              id  : self.gameOnDisk.id
+              id  : self.gameOnDisk.gameId
             , word: rawWord
         )
     }
@@ -202,7 +202,7 @@ public class GuessWordGameEngine
             modelContainer: DataActorFactory.shared.sharedModelContainer
         )
         
-        try await dataActorBackground.submitCurrentGuessForGame(id: gameOnDisk.persistentModelID)
+        try await dataActorBackground.submitCurrentGuessForGame(id: gameOnDisk.gameId)
     }
 } // struct
 

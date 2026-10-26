@@ -299,7 +299,7 @@ public struct GameListHistoryView: View
             
             do
             {
-                try await dataActor.deleteSingleGameRecord(id: singleGame.gameOnDisk.id)
+                try await dataActor.deleteSingleGameRecord(id: singleGame.gameOnDisk.gameId)
             }
             catch
             {
@@ -310,7 +310,7 @@ public struct GameListHistoryView: View
     
     private func removeItemAtSortedIndex(_ indexesToDelete: IndexSet) -> Void
     {
-        let idsToDelete = indexesToDelete.map { sortedGames[$0].gameOnDisk.id }
+        let idsToDelete = indexesToDelete.map { sortedGames[$0].gameOnDisk.gameId }
         
         Task
         {

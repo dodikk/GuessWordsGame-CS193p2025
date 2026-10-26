@@ -41,19 +41,36 @@ public actor CodeWordEditActor
 
 extension CodeWordEditActor
 {
+    fileprivate func fetchSingleGameById(_ id: TGameId) throws -> GameEntity
+    {
+        return try modelContext.fetch(
+            FetchDescriptor<GameEntity>(
+                predicate: #Predicate { $0.gameId == id }
+            )
+        ).first!
+    }
+    
+    fileprivate func fetchMultipleGameByIds(
+        _ multipleIds: Array<TGameId>
+    )
+    throws
+    -> Array<GameEntity>
+    {
+        return try modelContext.fetch(
+            FetchDescriptor<GameEntity>(
+                predicate: #Predicate { multipleIds.contains($0.gameId) }
+            )
+        )
+    }
+    
+    
     // MARK: - GameEntity
     public func setMasterWordForGame(
-          id: PersistentIdentifier
+          id: TGameId
         , word rawWord: String
     ) throws
     {
-        guard let gameOnDisk =
-            // self[id, as: GameEntity.self]
-            modelContext.model(for: id) as? GameEntity
-        else
-        {
-            return
-        }
+        let gameOnDisk = try fetchSingleGameById(id)
         
         // TODO: despite guardLet the managed object is invalid and crahses
         // maybe use a macro from the package below:
@@ -73,16 +90,10 @@ extension CodeWordEditActor
     }
     
     public func submitCurrentGuessForGame(
-        id: PersistentIdentifier
+        id: TGameId
     ) throws
     {
-        guard let gameOnDisk =
-            // self[id, as: GameEntity.self]
-            modelContext.model(for: id) as? GameEntity
-        else
-        {
-            return
-        }
+        let gameOnDisk = try fetchSingleGameById(id)
         
         gameOnDisk.timestampLastPlayedAt = .now
         
@@ -122,7 +133,7 @@ extension CodeWordEditActor
     public func createGameWithMasterCodeWord(
         _ masterCodeText: String
     )
-    throws -> PersistentIdentifier
+    throws -> TGameId
     {
         let masterCodeWord = CodeWordEntity(
               rawCodeKind: CodeWord.Kind.master(isHidden: true).description
@@ -144,34 +155,45 @@ extension CodeWordEditActor
         modelContext.insert(game)
         
         try modelContext.save()
-        return game.persistentModelID
+        return game.gameId
     }
     
-    public func deleteSingleGameRecord(id: PersistentIdentifier) throws
+    public func deleteSingleGameRecord(id: TGameId) throws
     {
-        let objectToDelete = modelContext.model(for: id)
+        let objectToDelete = try fetchSingleGameById(id)
         modelContext.delete(objectToDelete)
         try modelContext.save()
     }
     
     public func deleteMultipleGameRecords(
-        multipleIds: Array<PersistentIdentifier>
+        multipleIds: Array<TGameId>
     ) throws
     {
-        for singleId in multipleIds
-        {
-            let objectToDelete = modelContext.model(for: singleId)
-            modelContext.delete(objectToDelete)
-        }
+        try modelContext.delete(
+              model: GameEntity.self
+            , where: #Predicate
+              {
+                  multipleIds.contains($0.gameId)
+              }
+        )
         try modelContext.save()
     }
 }
 
 extension CodeWordEditActor
 {
+    fileprivate func fetchSingleWordById(_ id: TWordId) throws -> CodeWordEntity
+    {
+        return try modelContext.fetch(
+            FetchDescriptor<CodeWordEntity>(
+                predicate: #Predicate { $0.wordId == id }
+            )
+        ).first!
+    }
+    
     // MARK: - CodeWordEntity
     public func revealMasterCodeWord(
-        id: PersistentIdentifier
+        id: TWordId
     ) throws
     {
         try implRevealMasterCodeWord(
@@ -181,18 +203,12 @@ extension CodeWordEditActor
     }
     
     fileprivate func implRevealMasterCodeWord(
-          id: PersistentIdentifier
+          id: TWordId
         , shouldSave: Bool
     ) throws
     {
-        guard let wordEntity =
-            // self[id, as: CodeWordEntity.self]
-            modelContext.model(for: id) as? CodeWordEntity
-        else
-        {
-            return
-        }
-        
+        let wordEntity = try fetchSingleWordById(id)
+
         let parsedWordKind = CodeWord.Kind(wordEntity.rawCodeKind)
         switch parsedWordKind
         {
@@ -210,8 +226,8 @@ extension CodeWordEditActor
     }
     
     public func setLetterInWord(
-          id: PersistentIdentifier
-        , gameId: PersistentIdentifier
+          id: TWordId
+        , gameId: TGameId
         , letter: String
         , atIndex index: Int
         , oldText: String
@@ -227,8 +243,8 @@ extension CodeWordEditActor
     }
     
     public func removeLetterInWord(
-          id: PersistentIdentifier
-        , gameId: PersistentIdentifier
+          id: TWordId
+        , gameId: TGameId
         , atIndex index: Int
         , oldText: String
     ) throws
@@ -243,26 +259,17 @@ extension CodeWordEditActor
     }
     
     fileprivate func implSetLetterInWord(
-        id: PersistentIdentifier
-      , gameId: PersistentIdentifier
+        id: TWordId
+      , gameId: TGameId
       , letter: String
       , atIndex index: Int
       , oldText: String
     ) throws
     {
-        guard let gameEntity = modelContext.model(for: gameId) as? GameEntity
-//                self[gameId, as: GameEntity.self]
-        //
-        //    , let wordEntity = self[id, as: CodeWordEntity.self]
-        //          modelContext.model(for: id) as? CodeWordEntity
-        else
-        {
-            print("gameEntity not found \(gameId)")
-            return
-        }
+        let wordEntity = try fetchSingleWordById(id)
       
-        // let letterDigits = StringUtils.stringToLetterDigits(wordEntity.wordText)
-        let letterDigits = StringUtils.stringToLetterDigits(oldText)
+        let letterDigits = StringUtils.stringToLetterDigits(wordEntity.wordText)
+//        let letterDigits = StringUtils.stringToLetterDigits(oldText)
         
         guard (0..<letterDigits.count).contains(index)
         else
@@ -278,18 +285,18 @@ extension CodeWordEditActor
         )
         
         // TODO: lookup in attempts or masterCode as well
-        let guessWordEntity = gameEntity.currentGuessWord
-        if guessWordEntity.persistentModelID == id
-        {
-            print("implSetLetterInWord() - word id equals")
-            guessWordEntity.wordText = updatedText
-        }
-        else
-        {
-            print("implSetLetterInWord() - word id mismatch \n \(guessWordEntity.persistentModelID) \n \(id)")
-        }
+//        let guessWordEntity = gameEntity.currentGuessWord
+//        if guessWordEntity.persistentModelID == id
+//        {
+//            print("implSetLetterInWord() - word id equals")
+//            guessWordEntity.wordText = updatedText
+//        }
+//        else
+//        {
+//            print("implSetLetterInWord() - word id mismatch \n \(guessWordEntity.persistentModelID) \n \(id)")
+//        }
         
-//        wordEntity.wordText = updatedText
+        wordEntity.wordText = updatedText
           
         try modelContext.save()
     }
