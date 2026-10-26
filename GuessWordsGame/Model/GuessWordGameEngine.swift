@@ -20,23 +20,14 @@ public class GuessWordGameEngine
     
     public var masterCodeWord: CodeWord
     {
-        CodeWord(
-              wordOnDisk: gameOnDisk.masterCodeWord
-            , gameId    : gameOnDisk.gameId
-        )
+        CodeWord(wordOnDisk: gameOnDisk.masterCodeWord)
     }
 
     public var attemptHistory: Array<CodeWord>
     {
         gameOnDisk.attemptHistory
             .sorted { $0.timestampLastEdited > $1.timestampLastEdited }
-            .map
-            {
-                CodeWord(
-                      wordOnDisk: $0
-                    , gameId    : gameOnDisk.gameId
-                )
-            }
+            .map    { CodeWord(wordOnDisk: $0) }
     }
     
     public private(set) var isGameOver: Bool
@@ -71,13 +62,8 @@ public class GuessWordGameEngine
     //
     public var currentGuess: CodeWord
     {
-        CodeWord(
-              wordOnDisk: gameOnDisk.currentGuessWord
-            , gameId    : gameOnDisk.gameId
-        )
+        CodeWord(wordOnDisk: gameOnDisk.currentGuessWord)
     }
-    
-    
     
     
     // T4-4. The List of games should show the last word attempted in each game

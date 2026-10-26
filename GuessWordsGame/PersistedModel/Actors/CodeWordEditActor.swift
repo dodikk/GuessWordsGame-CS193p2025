@@ -178,7 +178,7 @@ extension CodeWordEditActor
         )
         try modelContext.save()
     }
-}
+} // extension CodeWordEditActor+GameEntity
 
 extension CodeWordEditActor
 {
@@ -227,77 +227,51 @@ extension CodeWordEditActor
     
     public func setLetterInWord(
           id: TWordId
-        , gameId: TGameId
         , letter: String
         , atIndex index: Int
-        , oldText: String
     ) throws
     {
         try implSetLetterInWord(
               id     : id
-            , gameId : gameId
             , letter : letter
             , atIndex: index
-            , oldText: oldText
         )
     }
     
     public func removeLetterInWord(
           id: TWordId
-        , gameId: TGameId
         , atIndex index: Int
-        , oldText: String
     ) throws
     {
         try implSetLetterInWord(
               id     : id
-            , gameId : gameId
             , letter : " "
             , atIndex: index
-            , oldText: oldText
         )
     }
     
     fileprivate func implSetLetterInWord(
         id: TWordId
-      , gameId: TGameId
       , letter: String
       , atIndex index: Int
-      , oldText: String
     ) throws
     {
         let wordEntity = try fetchSingleWordById(id)
-      
         let letterDigits = StringUtils.stringToLetterDigits(wordEntity.wordText)
-//        let letterDigits = StringUtils.stringToLetterDigits(oldText)
         
         guard (0..<letterDigits.count).contains(index)
         else
         {
-          // TODO: maybe more error handling here
-          return
+            return
         }
 
         let updatedText = StringUtils.relpaceSingleCharacter(
-            in  : oldText
+            in  : wordEntity.wordText
           , at  : index
           , with: letter
         )
         
-        // TODO: lookup in attempts or masterCode as well
-//        let guessWordEntity = gameEntity.currentGuessWord
-//        if guessWordEntity.persistentModelID == id
-//        {
-//            print("implSetLetterInWord() - word id equals")
-//            guessWordEntity.wordText = updatedText
-//        }
-//        else
-//        {
-//            print("implSetLetterInWord() - word id mismatch \n \(guessWordEntity.persistentModelID) \n \(id)")
-//        }
-        
         wordEntity.wordText = updatedText
-          
         try modelContext.save()
     }
-}
+} // extension CodeWordEditActor+CodeWordEntity
