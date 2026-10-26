@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 import ModelActorX
 
-@ModelActorX
+@ModelActor
 public actor CodeWordEditActor
 {
     // inspired by:

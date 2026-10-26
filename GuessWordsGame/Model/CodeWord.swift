@@ -8,6 +8,8 @@
 import Foundation
 import SwiftData
 
+@MainActor
+@Observable
 public class CodeWord
 {
     // MARK: - fields
@@ -98,11 +100,11 @@ public class CodeWord
     async
     throws
     {
-        let dataActorBackground = CodeWordEditActor(
-            modelContainer: DataActorFactory.shared.sharedModelContainer
+        let dataActor = CodeWordEditActor(
+              modelContainer: DataActorFactory.shared.sharedModelContainer
         )
         
-        try await dataActorBackground.setLetterInWord(
+        try await dataActor.setLetterInWord(
               id     : self.wordOnDisk.wordId
             , letter : letter
             , atIndex: index
@@ -122,11 +124,11 @@ public class CodeWord
             return
         }
     
-        let dataActorBackground = CodeWordEditActor(
-            modelContainer: DataActorFactory.shared.sharedModelContainer
+        let dataActor = CodeWordEditActor(
+              modelContainer: DataActorFactory.shared.sharedModelContainer
         )
         
-        try await dataActorBackground.removeLetterInWord(
+        try await dataActor.removeLetterInWord(
               id: self.wordOnDisk.wordId
             , atIndex: index
         )
@@ -134,11 +136,11 @@ public class CodeWord
     
     public func revealMasterCodeWord() async throws
     {
-        let dataActorBackground = CodeWordEditActor(
-            modelContainer: DataActorFactory.shared.sharedModelContainer
+        let dataActor = CodeWordEditActor(
+              modelContainer: DataActorFactory.shared.sharedModelContainer
         )
         
-        try await dataActorBackground.revealMasterCodeWord(id: wordOnDisk.wordId)
+        try await dataActor.revealMasterCodeWord(id: wordOnDisk.wordId)
     }
 } // class CodeWord
 

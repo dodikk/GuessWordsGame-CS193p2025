@@ -39,7 +39,7 @@ public struct GuessWordsGameView: View
         {
             Group
             {
-                CodeWordView(codeWordData: game.masterCodeWord)
+                CodeWordView(wordId: game.masterCodeWord.wordOnDisk.wordId)
                     .padding(.horizontal, 10)
                 
                 Divider().padding(0)
@@ -72,7 +72,7 @@ public struct GuessWordsGameView: View
                 Group
                 {
                     CodeWordView(
-                          codeWordData: game.currentGuess
+                          wordId      : game.currentGuess.wordOnDisk.wordId
                         , selection   : $selection.animation(.bouncy)
                         , letterTapped:
                         {
@@ -142,7 +142,7 @@ public struct GuessWordsGameView: View
                     singleAttempt in
                     
                     CodeWordView(
-                        codeWordData: singleAttempt
+                        wordId: singleAttempt.wordOnDisk.wordId
                     )
                     .padding(.horizontal, 10)
                     .transition(
@@ -179,6 +179,8 @@ public struct GuessWordsGameView: View
                             
                             Task
                             {
+                                @MainActor in
+                                
                                 do
                                 {
                                     try await self.game.enterLetter(
@@ -198,6 +200,8 @@ public struct GuessWordsGameView: View
                         {
                             Task
                             {
+                                @MainActor in
+                                
                                 do
                                 {
                                     try await self.game.backspace(atIndex: self.selection)
@@ -249,11 +253,12 @@ public struct GuessWordsGameView: View
         }
         completion:
         {
-            
             defer
             {
                 Task
                 {
+                    @MainActor in
+                    
                     do
                     {
                         try await game.restartGame()
@@ -278,6 +283,8 @@ public struct GuessWordsGameView: View
         
         Task
         {
+            @MainActor in
+            
             do
             {
                 try await game.submitCurrentGuess()

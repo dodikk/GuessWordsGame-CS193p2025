@@ -6,13 +6,23 @@
 //
 
 import SwiftUI
+import SwiftData
 
 public typealias fCodewordLetterTapped = (Int) -> Void
 
 public struct CodeWordView: View
 {    
     // MARK: Data In
-    public let codeWordData: CodeWord
+    public var codeWordData: CodeWord?
+    {
+        guard let managedWord = managedWordScalar.first
+        else
+        {
+            return nil
+        }
+        
+        return CodeWord(wordOnDisk: managedWord)
+    }
     
     // MARK: Data Shared with Me
     @Binding
@@ -23,86 +33,98 @@ public struct CodeWordView: View
     
     private let letterTapped: fCodewordLetterTapped
     
+    @Query
+    private var managedWordScalar: [CodeWordEntity]
+    
     public init(
-          codeWordData: CodeWord
+          wordId      : TWordId
         , selection   : Binding<Int> = .constant(-1)
         , letterTapped: @escaping fCodewordLetterTapped = { _ in }
     )
     {
-        self.codeWordData = codeWordData
         self._selection   = selection
         self.letterTapped = letterTapped
+        
+        _managedWordScalar = Query(
+            filter: #Predicate<CodeWordEntity>
+            {
+                $0.wordId == wordId
+            }
+        )
     }
     
     // MARK: - body
     public var body: some View
     {
-        HStack
+        if let codeWordData
         {
-            ForEach(codeWordData.letterDigits.indices, id: \.self)
+            HStack
             {
-                letterIndex in
-                
-                Button(
-                      action:
-                    {
-                        letterTapped(letterIndex)
-                    }
-                    , label:
-                    {
-                        if codeWordData.isMasterCode && codeWordData.isHidden
+                ForEach(codeWordData.letterDigits.indices, id: \.self)
+                {
+                    letterIndex in
+                    
+                    Button(
+                        action:
                         {
-                            RoundedRectangle(cornerRadius: 10)
-                                .aspectRatio(1, contentMode: .fit )
-                                .foregroundStyle(.gray)
-                                .transaction { $0.animation = nil }
+                            letterTapped(letterIndex)
                         }
-                        else
+                        , label:
                         {
-                            LetterView(
-                                  symbol: codeWordData.letterDigits[letterIndex]
-                                , indicatorView:
-                                {
-                                    indicatorView(at: letterIndex)
-                                }
-                            )
-                            .background
-                            { // selection background
-                                Group
-                                {
-                                    if selection == letterIndex, codeWordData.kind == .guess
+                            if codeWordData.isMasterCode && codeWordData.isHidden
+                            {
+                                RoundedRectangle(cornerRadius: 10)
+                                    .aspectRatio(1, contentMode: .fit )
+                                    .foregroundStyle(.gray)
+                                    .transaction { $0.animation = nil }
+                            }
+                            else
+                            {
+                                LetterView(
+                                      symbol: codeWordData.letterDigits[letterIndex]
+                                    , indicatorView: { self.indicatorView(at: letterIndex) }
+                                )
+                                .background
+                                { // selection background
+                                    Group
                                     {
-                                        Selection.shape
-                                            .foregroundStyle(Selection.color)
-                                            .matchedGeometryEffect(id: "selection", in: selectionNamespace)
+                                        if selection == letterIndex, codeWordData.kind == .guess
+                                        {
+                                            Selection.shape
+                                                .foregroundStyle(Selection.color)
+                                                .matchedGeometryEffect(id: "selection", in: selectionNamespace)
+                                        }
                                     }
-                                }
-                                .animation(.selection, value: selection)
-                                
-                            } // LetterView
-                        } // else
-                    } // Button.label
-                ) // Button
-                .aspectRatio(1, contentMode: .fit)
-                .frame(maxWidth: 80, maxHeight: 80)
-                .disabled(self.codeWordData.kind != .guess)
-                
-            } // ForEach
-        } // HStack
+                                    .animation(.selection, value: selection)
+                                    
+                                } // LetterView
+                            } // else
+                        } // Button.label
+                    ) // Button
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: 80, maxHeight: 80)
+                    .disabled(codeWordData.kind != .guess)
+                    
+                } // ForEach
+            } // HStack
+        }
     } // body
     
     
     @ViewBuilder
     private func indicatorView(at index: Int) -> some View
     {
-        switch codeWordData.kind
+        if let codeWordData
         {
-        case .attempt(let matches):
-            let indicatorColor = indicatorColor(at: index, in: matches)
-            indicatorShape.foregroundColor(indicatorColor)
-            
-        default:
-            EmptyView();
+            switch codeWordData.kind
+            {
+            case .attempt(let matches):
+                let indicatorColor = indicatorColor(at: index, in: matches)
+                indicatorShape.foregroundColor(indicatorColor)
+                
+            default:
+                EmptyView();
+            }
         }
     }
     

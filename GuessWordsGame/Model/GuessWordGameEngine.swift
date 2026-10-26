@@ -13,6 +13,7 @@ import SwiftData
 // T4-12: Your Model must utilize an @Observable class
 //
 @Observable
+@MainActor
 public class GuessWordGameEngine
 {
     // MARK: - stored data
@@ -133,11 +134,11 @@ public class GuessWordGameEngine
     
     public func setMasterWord(_ rawWord: String) async throws
     {
-        let dataActorBackground = CodeWordEditActor(
+        let dataActor = CodeWordEditActor(
             modelContainer: DataActorFactory.shared.sharedModelContainer
         )
         
-        try await dataActorBackground.setMasterWordForGame(
+        try await dataActor.setMasterWordForGame(
               id  : self.gameOnDisk.gameId
             , word: rawWord
         )
@@ -184,11 +185,11 @@ public class GuessWordGameEngine
     
     public func submitCurrentGuess() async throws
     {
-        let dataActorBackground = CodeWordEditActor(
+        let dataActor = CodeWordEditActor(
             modelContainer: DataActorFactory.shared.sharedModelContainer
         )
         
-        try await dataActorBackground.submitCurrentGuessForGame(id: gameOnDisk.gameId)
+        try await dataActor.submitCurrentGuessForGame(id: gameOnDisk.gameId)
     }
 } // struct
 

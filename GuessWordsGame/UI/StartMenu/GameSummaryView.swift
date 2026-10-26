@@ -25,7 +25,7 @@ public struct GameSummaryView: View
             
             if let word = game.lastAttemptedWord
             {
-                CodeWordView(codeWordData: word)
+                CodeWordView(wordId: word.wordOnDisk.wordId)
             }
             else
             {
