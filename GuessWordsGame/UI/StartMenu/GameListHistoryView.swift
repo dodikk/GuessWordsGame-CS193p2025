@@ -261,6 +261,7 @@ public struct GameListHistoryView: View
                 
                 Task
                 {
+                    // TODO: maybe replace explicit singleton with environment
                     let dataActor = await DataActorFactory.shared.getDataActorBuilder()()
                     
                     do
